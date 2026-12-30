@@ -97,6 +97,11 @@ footer{max-width:1080px;margin:40px auto 0;padding:24px max(16px,4vw) 40px;font-
 label:has(>input[type=checkbox]) input:not([type=checkbox]){display:inline-block;width:7em;min-height:38px;padding:6px 10px;margin:0 4px}
 label:has(>input[type=checkbox]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;color:var(--ink);font-size:14px}
 
+/* 運営者の1行（scripts/operator_site.py がすべてのフッターの最後に足す） */
+footer .op{max-width:var(--maxw,1080px);margin:0 auto;padding:4px var(--gut,max(16px,4vw)) 20px;font-size:12.5px;line-height:1.8;color:inherit;opacity:.85}
+footer .op a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.tb-foot .op{max-width:1160px;padding:14px 0 0}
+
 :root{--ac:#9c2a16}
 /* TOMOBAKO（antique）だけの見た目。共通の base.css の上に重ねる。scripts/build_antique.py のページの部品。
    和紙のような地・墨の文字・朱は印のように少しだけ・明朝の見出し・細い罫線・図録のようなカード */
@@ -448,6 +453,195 @@ background:linear-gradient(transparent,rgba(0,0,0,.45));white-space:nowrap;overf
 @media(max-width:760px){.how2{grid-template-columns:1fr}}
 .tb .how h2.sec{margin-top:48px}
 @media(max-width:600px){.tb h2.sec small{display:none}.sh .more{font-size:13px}}
+/* ---- 深さの層（scripts/antique_depth.py・docs/ANTIQUE_DEPTH.md）：スマホでは題名 → 最初の一文 → まず見るところ → 写真 の順 ---- */
+.dp-hook{font-family:var(--serif);font-size:clamp(17px,2.2vw,19px);line-height:1.8;margin:14px 0 0;color:var(--ink)}
+.dp-first{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--shu);border-radius:var(--r);padding:14px 16px 6px;margin:18px 0 0}
+.dp-first h2{font-size:17px;margin:0}
+.dp-first .dp-lead{font-size:13px;color:var(--sub);margin:2px 0 6px}
+.dp-first ol{margin:0;padding:0 0 0 1.4em}
+.dp-first li{padding:6px 0;line-height:1.75;border-top:1px dashed var(--line)}
+.dp-first li:first-child{border-top:0}
+.dp-nav{margin:14px 0 0}
+.dp-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dp-q a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 8px;font-weight:700;font-size:15px;line-height:1.3;
+ border-radius:var(--r);text-decoration:none;color:#fff;background:var(--ink)}
+.dp-q a:hover,.dp-q a:focus-visible{background:var(--ac);color:#fff}
+.dp-sub{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.dp-sub a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card)}
+.dp-sec{scroll-margin-top:84px}
+.dp-h3{font-size:15.5px;margin:22px 0 6px;padding-left:10px;border-left:3px solid var(--line2)}
+.dp-id,.dp-cond,.dp-ch,.dp-time{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.dp-id li,.dp-cond li,.dp-ch li,.dp-time li{padding:12px 0;border-bottom:1px solid var(--line)}
+.dp-id b,.dp-cond b,.dp-ch b,.dp-time b{display:block;font-size:15.5px;line-height:1.6}
+.dp-id p,.dp-cond p,.dp-ch p,.dp-time p{margin:4px 0 0;line-height:1.8}
+.dp-look{font-size:14px;background:var(--soft);border-radius:var(--r);padding:6px 10px;margin-top:8px!important}
+.dp-look span{font-weight:700;margin-right:8px;color:var(--ac)}
+.dp-look span:after{content:"："}
+.tb-en .dp-look span:after{content:": "}
+.dp-time li{padding-left:16px;position:relative}
+.dp-time li:before{content:"";position:absolute;left:0;top:20px;width:7px;height:7px;border-radius:50%;background:var(--shu)}
+.dp-im{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;margin-bottom:4px;border:1px solid var(--line2)}
+.im-high .dp-im{background:var(--ac);color:#fff;border-color:var(--ac)}
+.im-mid .dp-im{background:var(--ac-soft);color:var(--ac);border-color:var(--ac-soft)}
+.dp-dont{background:var(--ac-soft);border-radius:var(--r);padding:4px 16px 10px;margin-top:18px}
+.dp-dont ul{margin:0;padding-left:1.2em}
+.dp-dont li{padding:6px 0;line-height:1.75}
+.dp-note{font-size:13.5px;color:var(--sub);line-height:1.75}
+.dp-prices{display:grid;gap:10px}
+.dp-pr{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.dp-pr p{margin:0}
+.dp-pr .g{font-weight:700;line-height:1.6}
+.dp-pr .r{font-family:var(--serif);font-size:20px;color:var(--ac);margin:2px 0 4px}
+.dp-pr .b{font-size:13px;color:var(--sub);line-height:1.7}
+.dp-pr .b span{font-weight:700;margin-right:6px}
+.dp-callout{font-size:13.5px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.dp-callout p{margin:0;font-weight:700}
+.dp-callout ol{margin:2px 0 0;padding-left:1.3em}
+.dp-hist{margin:36px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.dp-hist summary{cursor:pointer;font-family:var(--serif);font-weight:600}
+@media(max-width:700px){.mhead.deep>.fig,.mhead.deep>.plate{order:2}.mhead.deep{display:flex;flex-direction:column}}
+@media(max-width:900px){.mhead.deep+.two .side{order:0;margin-top:30px}}
+
+/* TOMOBAKO の「出品・検索で使われる言葉」（ja/words/・en/words/。元 Japan Listing Decoder。scripts/antique_words.py の部品）。
+   本文は <div class="tbw"> の中。TOMOBAKO の和紙・墨・朱の見た目に合わせ、注意の度合いは朱（注意）・黄土（参考）・緑青（良い印）の細い線で示す */
+.tbw{--lv-warn:var(--shu);--lv-note:#b08a2e;--lv-ok:var(--ok)}
+.tbw .hero.sm{margin-top:4px}
+.tbw .tool>h2.sec:first-child{margin-top:4px}
+.tbw h1 .h1en{display:block;font-family:var(--sans);font-size:clamp(15px,1.8vw,18px);font-weight:500;color:var(--sub);letter-spacing:.02em;margin-top:6px}
+.tbw h1{margin-top:18px}
+.tbw h3{font-family:var(--serif);font-size:17px;margin:24px 0 8px}
+.tbw .sub-lead a{white-space:nowrap}
+.w-stats{justify-content:flex-start;gap:clamp(18px,5vw,56px);flex-wrap:wrap;margin:22px 0 6px}
+.w-stats b{font-size:34px}
+.w-more{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14.5px;margin:16px 0 0}
+.w-more a:after{content:" →";color:var(--shu)}
+
+/* 言葉の札（一覧・解読の結果・種類のページ） */
+.tbw .terms{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 22px;border-top:1px solid var(--line)}
+.tbw .terms li{position:relative;padding:14px 4px 14px 16px;border-bottom:1px solid var(--line)}
+.tbw .terms li:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;background:var(--line2)}
+.tbw .terms li.warn:before{background:var(--lv-warn)}
+.tbw .terms li.note:before{background:var(--lv-note)}
+.tbw .terms li.ok:before{background:var(--lv-ok)}
+.tbw .th{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tbw .th a,.tbw .jpw{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);text-decoration:none;letter-spacing:.04em}
+.tbw .th a:hover{color:var(--shu)}
+.tbw .lv{font-size:11.5px;letter-spacing:.08em;color:var(--sub);white-space:nowrap;border:1px solid var(--line2);padding:1px 7px;border-radius:2px}
+.tbw li.warn .lv,.tbw .verdict.warn .lv{color:var(--lv-warn);border-color:color-mix(in srgb,var(--lv-warn) 45%,transparent)}
+.tbw li.ok .lv,.tbw .verdict.ok .lv{color:var(--lv-ok);border-color:color-mix(in srgb,var(--lv-ok) 45%,transparent)}
+.tbw li.note .lv,.tbw .verdict.note .lv{color:#7d6220;border-color:color-mix(in srgb,var(--lv-note) 45%,transparent)}
+.tbw .terms .en{display:block;font-size:14.5px;font-weight:600;margin-top:3px}
+.tbw .terms .en .k{font-size:11px;font-weight:500;color:var(--sub);letter-spacing:.08em;margin-right:8px}
+.tbw .terms p{margin:4px 0 0;font-size:14px;color:var(--sub);line-height:1.75}
+
+/* 1語のページ */
+.tbw .verdict{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line2);padding:14px 20px;margin:16px 0}
+.tbw .verdict.warn{border-left-color:var(--lv-warn)}
+.tbw .verdict.ok{border-left-color:var(--lv-ok)}
+.tbw .verdict.note{border-left-color:var(--lv-note)}
+.tbw .verdict p{margin:8px 0 0;font-size:16px;line-height:1.85}
+.tbw .do{font-size:15px;max-width:44em}
+.tbw .do.px{background:color-mix(in srgb,var(--ac-soft) 55%,var(--card));border-left:3px solid var(--shu);padding:10px 16px}
+.tbw .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin:18px 0;border:1px solid var(--line);background:var(--card)}
+.tbw .kv>div{padding:10px 16px;border-right:1px solid var(--line)}
+.tbw .kv>div:last-child{border-right:0}
+.tbw .kv dt{font-size:11.5px;color:var(--sub);letter-spacing:.08em}
+.tbw .kv dd{margin:2px 0 0;font-size:15.5px}
+.tbw .cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.tbw .rel{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px}
+.tbw .rel a{display:inline-flex;align-items:baseline;gap:8px;padding:7px 12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px}
+.tbw .rel a:hover{border-color:var(--ink)}
+.tbw .rel small{font-size:12px;color:var(--sub)}
+
+/* 一覧の絞り込み・区分 */
+.tbw .gbar{position:sticky;top:68px;z-index:5;background:color-mix(in srgb,var(--paper) 94%,transparent);padding:10px 0;margin:8px 0;border-bottom:1px solid var(--line)}
+.tbw .gbar input{max-width:420px;margin-bottom:8px}
+.tbw .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tbw .chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tbw .toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 4px;font-size:14px}
+.tbw .toc a{text-decoration:none;border-bottom:1px solid var(--line2)}
+.tbw details.gsec{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:0}
+.tbw details.gsec:last-of-type{border-bottom:1px solid var(--line)}
+.tbw details.gsec summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:16px 0;list-style:none}
+.tbw details.gsec summary::-webkit-details-marker{display:none}
+.tbw details.gsec summary:after{content:"＋";margin-left:auto;color:var(--sub)}
+.tbw details.gsec[open] summary:after{content:"－"}
+.tbw .gh{font-family:var(--serif);font-size:19px;font-weight:600}
+.tbw .gp{font-size:13px;color:var(--sub)}
+.tbw .gwarn{margin-top:18px}
+
+/* 種類の一覧・名前の一覧 */
+.w-cats{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 26px;border-top:1px solid var(--line)}
+.w-cats a{display:flex;gap:16px;align-items:center;padding:16px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;height:100%}
+.w-cats a:hover b{color:var(--shu)}
+.w-cats .ci{flex:none;display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--line2);background:var(--card);font-family:var(--serif);font-size:24px;font-weight:600;position:relative}
+.w-cats .ci:after{content:"";position:absolute;right:5px;bottom:5px;width:5px;height:5px;background:var(--shu)}
+.w-cats .ct{display:flex;flex-direction:column;gap:1px}
+.w-cats b{font-family:var(--serif);font-size:18px;font-weight:600}
+.w-cats small{font-size:12.5px;color:var(--sub);line-height:1.6}
+.tbw .wgrid{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,230px),1fr));gap:0 18px;border-top:1px solid var(--line)}
+.tbw .wgrid a{display:flex;flex-direction:column;gap:1px;padding:12px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;height:100%}
+.tbw .wgrid a:hover .jp{color:var(--shu)}
+.tbw .wgrid .jp{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.04em}
+.tbw .wgrid .rd{font-size:12px;color:var(--sub);letter-spacing:.04em}
+.tbw .wgrid b{font-size:14px;font-weight:600}
+.tbw .wgrid small{font-size:13px;color:var(--sub);line-height:1.65;margin-top:3px}
+.w-doors{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.w-doors li{border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent)}
+.w-doors a{display:flex;flex-direction:column;gap:4px;height:100%;padding:18px 20px;color:var(--ink);text-decoration:none}
+.w-doors a:hover{background:var(--card)}
+.w-doors b{font-family:var(--serif);font-size:18px;font-weight:600}
+.w-doors b:after{content:" →";color:var(--shu);font-family:var(--sans);font-size:.8em}
+.w-doors span{font-size:13.5px;color:var(--sub);line-height:1.7}
+
+/* 解読・点検の道具 */
+.tbw .tool textarea{font-size:16px;min-height:9em}
+.tbw .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.tbw mark{padding:1px 2px;color:inherit}
+.tbw mark.warn{background:color-mix(in srgb,var(--shu) 16%,transparent);box-shadow:inset 0 -2px 0 var(--shu)}
+.tbw mark.note{background:color-mix(in srgb,var(--lv-note) 20%,transparent)}
+.tbw mark.ok{background:color-mix(in srgb,var(--lv-ok) 16%,transparent)}
+.tbw .decoded{background:var(--paper);border:1px solid var(--line);padding:14px 16px;margin:14px 0;line-height:2.1;font-size:17px}
+.tbw .decoded:empty{display:none}
+.tbw .best{background:var(--paper2);border:1px solid var(--line);border-radius:0;padding:14px 18px;margin-top:14px}
+.tbw .best small{display:block;font-size:13px;color:var(--sub);margin-top:4px}
+.tbw .best b{color:var(--ink);font-size:1em}
+.tbw .pxv{margin:0;font-size:15px}
+.tbw .pxv.bad b{color:var(--shu)}
+.tbw .pxv.good b{color:var(--ok)}
+.tbw .trl{font-size:14px}
+.tbw .grp{font-size:12.5px;font-weight:600;letter-spacing:.06em;margin:18px 0 8px;color:var(--sub)}
+.tbw .num{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--shu);border-radius:50%;color:var(--shu);font-family:var(--serif);font-size:14px;flex:none}
+.tbw .step h2.sec:before{display:none}
+.tbw .outrow{display:flex;gap:10px;align-items:stretch}
+.tbw .outrow input{flex:1;font-size:17px}
+.tbw .outrow .btn{margin:0}
+.tbw .expl{list-style:none;padding:0;margin:12px 0;font-size:14px}
+.tbw .expl li{padding:4px 0;border-bottom:1px dashed var(--line2)}
+.tbw .expl b{font-family:var(--serif);margin-right:8px}
+.tbw .tool .note{font-size:13px;color:var(--sub)}
+
+/* 買い方のページ */
+.tbw .steps2{list-style:none;margin:10px 0;padding:0;counter-reset:s;border-top:1px solid var(--line)}
+.tbw .steps2 li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--line)}
+.tbw .steps2 li:before{content:counter(s);position:absolute;left:4px;top:15px;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--shu);border-radius:50%;color:var(--shu);font-family:var(--serif);font-size:14px}
+.tbw .steps2 b{font-family:var(--serif);font-size:17px}
+.tbw .steps2 p{margin:4px 0 0;font-size:14.5px;color:var(--sub)}
+.tbw .cgrid label{display:flex;flex-direction:column;gap:4px}
+.tbw .fhint{font-size:12px;line-height:1.55}
+.tbw table.mt{border-radius:0;border-color:var(--line);background:var(--card)}
+.tbw table.mt thead th{background:var(--paper2)}
+.tbw table.mt tbody th{background:color-mix(in srgb,var(--paper) 50%,var(--card))}
+.tbw .usd{margin-left:10px;font-size:15px;color:var(--sub)}
+.tbw .duty{font-size:14px}
+.tbw .proxies,.tbw .noship{list-style:none;padding:0;margin:10px 0;border-top:1px solid var(--line)}
+.tbw .proxies li,.tbw .noship li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.tbw .noship li{flex-direction:column}
+.tbw .noship span{font-size:13.5px;color:var(--sub)}
+
+/* 品目のページから言葉へ（<!--words-->） */
+.w-link .chips{margin:6px 0 2px}
+@media(max-width:600px){.w-stats b{font-size:28px}.tbw .gbar{top:96px}.tbw .kv>div{border-right:0;border-bottom:1px solid var(--line)}.tbw .kv>div:last-child{border-bottom:0}}
 
 /* 共通の部品（data/design/sitekit.js）：サイト内検索・保存・役に立った／情報が違う・保存した一覧。色は各サイトの変数（--ac・--ink・--line など）に従う */
 .sk-bar{border-bottom:1px solid var(--line,#ddd);background:var(--card,#fff)}
