@@ -506,6 +506,92 @@ background:linear-gradient(transparent,rgba(0,0,0,.45));white-space:nowrap;overf
 .crumb>*+*:before{align-self:center}
 .refs ul a,.refs .st{display:inline-block;padding:5px 0}
 .side-l a{display:inline-flex;align-items:center;min-height:44px}
+/* 押す所は44px以上（docs/PRINCIPLES.md 6a、tools/ux_check.py --site antique）。TOMOBAKO の全ページ共通。
+   見た目の大きさはなるべく変えず、文字のリンクは padding と負の margin で押せる範囲だけを広げる */
+.tb-head .brand,.tb-head a.lang,nav.rl a{min-height:44px;display:inline-flex;align-items:center}
+.tb .chip,.tbw .chip,.srch .chip{min-height:44px}
+.crumb a{display:inline-block;min-width:44px;text-align:center;padding:12px 2px;margin:-12px 0}
+.w-more a,.rv a,.tbw .th a,.tbw .jpw,dd > a,li > b > a,li > span > a{display:inline-block;padding-block:13px;margin-block:-13px}
+.sh .more{display:inline-block;min-width:44px;text-align:center;padding-top:22px;margin-top:34px}
+h3.rh a{display:inline-block;min-width:44px;text-align:center}
+ul.refs a.st,ul.refs li > a.ext,ul > li > a.ext{display:inline-block;padding-block:12px;margin-block:-10px}
+.tbw .th a,.tbw .jpw,ul.refs a.st{min-width:44px;text-align:center}
+.tbw .rel a{min-height:46px;align-items:center}
+ul.refs ul li > a{display:inline-block;min-width:44px;text-align:center;padding-block:13px;margin-block:-11px}
+.tbw .toc{gap:0 16px}
+.tbw .toc a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;border-bottom:0;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+/* 作り手を文字で絞る候補（出品文づくり）・産地の絞り込み（印・銘から探す）。長い一覧から選ばせない（6a） */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pick{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+.pick input{min-height:46px}
+.pick-now{margin:0;font-size:14px;color:var(--ok)}
+.pick-sug{display:flex;flex-wrap:wrap;gap:8px}
+.pick-sug .chip small{color:var(--sub);font-size:12px;margin-left:2px}
+.pick-none{margin:0;font-size:14px;color:var(--sub);flex-basis:100%}
+details.more-f{margin-top:10px}
+details.more-f>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+/* 入口の最初の画面の「まずすること」（検索のすぐ下） */
+.h-acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.h-acts .btn{margin:0;min-height:46px}
+@media (max-width:860px){.home .h-txt .lead{font-size:15px}.h-acts .btn{flex:1 1 100%;justify-content:center}.hero2.home .eyebrow{margin-top:6px}}
+/* 70〜80代の読み手も：日本語の本文を大きく（docs/USERS.md 4-1） */
+body.tb-ja{font-size:18px;line-height:1.9}
+.tb-ja .eyebrow{font-size:13.5px}
+.tb-ja .hint,.tb-ja .fnote{font-size:15.5px}
+/* 出張買取の注意（品目のページの上・トップ） */
+.guard{border:1px solid var(--line2);border-left:4px solid var(--shu);background:var(--card);padding:12px 16px;margin:14px 0 8px;border-radius:var(--r)}
+.guard p{margin:.2em 0;max-width:none}
+.guard b{display:block;font-family:var(--serif);font-size:1.05em;margin-bottom:2px}
+.guard .gsrc{font-size:14px;color:var(--sub)}
+.guard a[href^="tel:"]{font-weight:700;display:inline-block;min-width:44px;padding-block:10px;margin-block:-10px;text-align:center}
+/* 取り分ける物（ja/sort.html） */
+.steps.big{padding-left:1.4em}.steps.big li{margin:0 0 14px}.steps.big b{display:block}
+details.room{border:1px solid var(--line);background:var(--card);border-radius:var(--r);margin:0 0 10px}
+details.room>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:14px;padding:6px 16px;flex-wrap:wrap}
+details.room>summary .gh{font-family:var(--serif);font-weight:600;font-size:1.1em}
+details.room>summary .gp{color:var(--sub);font-size:.88em}
+ul.sl{list-style:none;margin:0;padding:0 16px 8px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+li.sc{border-top:1px solid var(--line);padding:12px 0}
+li.sc h4{margin:0 0 4px;font-family:var(--serif);font-size:1.08em}
+li.sc h4 a{display:inline-block;padding-block:10px;margin-block:-10px}
+li.sc p{margin:.3em 0;font-size:.95em}
+li.sc .sd{color:var(--warn)}
+.fam-add{margin-top:6px;min-height:46px}
+.fam-add.on{background:var(--ac-soft)}
+.famf{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0 14px}
+.famf input{flex:1 1 260px;min-height:46px;font-size:17px}
+.famf select{min-height:46px;font-size:17px}
+.famf .btn{min-height:46px}
+table.famt{width:100%;border-collapse:collapse;font-size:17px}
+table.famt th,table.famt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+table.famt input.fm{width:100%;min-height:44px;font-size:16px}
+table.famt .del{min-height:44px;min-width:56px}
+table.famt .pm,.pr-only{display:none}
+@media print{
+ .tb-head,.tb-foot,.crumb,.noprint,.hero,.guard,.sk-bar{display:none!important}
+ body.tb{background:#fff!important;font-size:16pt}
+ .pr-only{display:block}
+ table.famt th.pr-only,table.famt td.pr-only{display:table-cell}
+ table.famt td.box{width:3.2em;border:1px solid #555}
+ table.famt input.fm{display:none}
+ table.famt .pm{display:inline}
+ table.famt{font-size:15pt}
+ table.famt th,table.famt td{border:1px solid #555;padding:8pt}
+ .fam h2.sec{margin-top:0}
+}
+@media screen and (max-width:640px){
+ table.famt thead{display:none}
+ table.famt tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+ table.famt td{border:0;padding:0}
+ table.famt td:nth-child(1){font-weight:600;font-size:18px}
+ table.famt td:nth-child(2){grid-column:1;color:var(--sub);font-size:15px}
+ table.famt td:nth-child(3){grid-column:1 / -1}
+ table.famt td.noprint{grid-row:1;grid-column:2}
+ .famf label[for=famr]{width:100%}
+}
+@media print{table.famt th:nth-child(1),table.famt td:nth-child(1){min-width:9em}}
+.famf label{font-size:16px}
+li.sc h4 a{min-width:44px}
 
 /* TOMOBAKO の「出品・検索で使われる言葉」（ja/words/・en/words/。元 Japan Listing Decoder。scripts/antique_words.py の部品）。
    本文は <div class="tbw"> の中。TOMOBAKO の和紙・墨・朱の見た目に合わせ、注意の度合いは朱（注意）・黄土（参考）・緑青（良い印）の細い線で示す */

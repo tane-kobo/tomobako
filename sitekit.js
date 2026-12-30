@@ -233,8 +233,10 @@ const SK_C = {"site": "antique", "saved": {"ja": "ja/saved.html", "en": "en/save
       e.preventDefault();
       index().then(() => {
         draw(); clearTimeout(idle); report("enter");
-        const as = box.querySelectorAll("a"), a = as[cur >= 0 ? cur : 0];
+        // 1件目へ勝手に移らない：矢印で選んだとき・候補が1件だけのときだけ移る。それ以外は候補を見せて選んでもらう（外れたときに何が起きたか分かるように）
+        const as = box.querySelectorAll("a"), a = cur >= 0 ? as[cur] : (as.length === 1 ? as[0] : null);
         if (a) { track("search_pick", "page"); location.href = a.href; }
+        else if (as.length) { as[0].focus({ preventScroll: true }); box.scrollIntoView({ block: "nearest" }); }
       });
     });
     box.addEventListener("click", e => { if (e.target.closest("a")) { clearTimeout(idle); report("pick"); track("search_pick", "page"); } });
