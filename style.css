@@ -98,8 +98,8 @@ label:has(>input[type=checkbox]) input:not([type=checkbox]){display:inline-block
 label:has(>input[type=checkbox]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;color:var(--ink);font-size:14px}
 
 /* 運営者の1行（scripts/operator_site.py がすべてのフッターの最後に足す） */
-footer .op{max-width:var(--maxw,1080px);margin:0 auto;padding:4px var(--gut,max(16px,4vw)) 20px;font-size:12.5px;line-height:1.8;color:inherit;opacity:.85}
-footer .op a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+footer .op{max-width:var(--maxw,1080px);margin:0 auto;padding:4px var(--gut,max(16px,4vw)) 20px;font-size:12.5px;line-height:1.8;color:inherit}
+footer .op a{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .tb-foot .op{max-width:1160px;padding:14px 0 0}
 
 :root{--ac:#9c2a16}
@@ -587,7 +587,7 @@ table.famt .pm,.pr-only{display:none}
  table.famt td:nth-child(2){grid-column:1;color:var(--sub);font-size:15px}
  table.famt td:nth-child(3){grid-column:1 / -1}
  table.famt td.noprint{grid-row:1;grid-column:2}
- .famf label[for=famr]{width:100%}
+ .famf label[for=famr],.famf label[for=ml-r]{width:100%}
 }
 @media print{table.famt th:nth-child(1),table.famt td:nth-child(1){min-width:9em}}
 .famf label{font-size:16px}
@@ -616,6 +616,15 @@ li.sc h4 a{min-width:44px}
 .dp-glance .dp-gl-f a{display:inline-block;min-height:44px;line-height:44px}
 .tb-ja .dp-glance li small,.tb-ja .dp-glance .dp-gl-f{font-size:14px}
 .gsrc a{display:inline-block;padding:14px 2px;margin:-14px 0}
+/* 中国語のページの言語の切り替え（繁體・简体・English・日本語。2026-12-31） */
+.tb-head details.tb-lm{position:relative;padding:0}
+.tb-head details.tb-lm>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 11px}
+.tb-head details.tb-lm>summary::-webkit-details-marker{display:none}
+.tb-head details.tb-lm>summary::after{content:"▾";margin-left:6px;font-size:10px}
+.tb-head details.tb-lm>div{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg,#fff);border:1px solid var(--line2);min-width:150px;box-shadow:0 6px 18px rgb(0 0 0/.12)}
+.tb-head details.tb-lm>div a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.02em}
+.tb-head details.tb-lm>div a:hover{background:var(--line)}
+.vh:focus-visible + label.btn{outline:3px solid var(--ac);outline-offset:2px}
 
 /* TOMOBAKO「写真で調べる」（scripts/antique_photo.py・data/design/antique-photo.js） */
 .ph-safe{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);padding:10px 14px;margin:14px 0;font-size:15px}
@@ -733,6 +742,27 @@ li.sc h4 a{min-width:44px}
 .tb .ph-ask .tags{margin-top:12px}
 #ph-main{max-width:760px}
 
+/* 手放す前の順番（scripts/antique_prep.py：ja/prep.html・en/prep.html） */
+.tb .pp-top{margin:6px 0 10px}
+.tb .pp-meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;max-width:420px}
+.tb .pp-meter i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+.tb ol.pp{list-style:none;counter-reset:pp;padding:0;margin:14px 0 18px}
+.tb ol.pp>li{counter-increment:pp;position:relative;border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px 58px;margin:0 0 12px;background:var(--card,#fffdf9)}
+.tb ol.pp>li:before{content:counter(pp);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tb ol.pp>li.on{opacity:.72}
+.tb ol.pp>li.on:before{content:"✓"}
+.tb .pp-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.tb .pp-h h2{font-size:19px;margin:4px 0 6px;line-height:1.4;flex:1 1 220px}
+.tb .pp-d{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:15px;white-space:nowrap}
+.tb .pp-d input{width:22px;height:22px;margin:0}
+.tb .pp-go .btn{margin:0 6px 6px 0}
+.tb .pp-src{font-size:13px;color:var(--sub)}
+.tb .pp-src a{display:inline-block;padding:12px 0;margin-right:12px}
+.tb .pp-for{font-weight:700;font-size:18px;margin:4px 0}
+.tb .pp-link{margin:10px 0}
+@media(max-width:520px){.tb ol.pp>li{padding-left:16px;padding-top:54px}.tb ol.pp>li:before{top:12px}}
+@media print{.tb ol.pp>li{break-inside:avoid;opacity:1}.tb .pp-d{border:0}}
+
 /* TOMOBAKO の道具：手取りの計算（net.html）・持っている品の記録（mylist.html）・「記録に追加」のボタン（scripts/antique_tools.py） */
 .nt-safe{font-size:14.5px;color:var(--sub);border-left:3px solid var(--ok);padding:4px 0 4px 12px;margin:12px 0 0}
 .nt-form label{display:block;margin:14px 0 6px;font-size:15px;color:var(--ink);font-weight:600}
@@ -812,6 +842,70 @@ li.sc h4 a{min-width:44px}
  table.ml-ptab img{vertical-align:middle}
 }
 .ml-golist{display:inline-flex;align-items:center;min-height:44px}
+
+/* 値段と売り方を自分で調べる（scripts/antique_value.py：ja/value/<品目>.html・en/value/<品目>.html） */
+.tb .vl-cta{border:1px solid var(--ink);box-shadow:inset 4px 0 0 var(--shu);background:var(--card);padding:16px 18px;margin:14px 0 18px}
+.tb .vl-cta h2{font-family:var(--serif);font-size:21px;margin:0 0 6px;line-height:1.4}
+.tb .vl-cta p{margin:6px 0;font-size:15px}
+.tb .vl-nav{background:var(--paper);border-bottom:1px solid var(--line);margin:8px 0 14px}
+.tb .vl-nav ol{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0;padding:0}
+.tb .vl-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:6px 2px;text-decoration:none;color:var(--sub);font-size:13px;line-height:1.3;text-align:center;border-bottom:3px solid transparent}
+.tb .vl-nav a b{display:flex;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);align-items:center;justify-content:center;font-size:14px;color:var(--ink);margin-bottom:2px}
+.tb .vl-nav a[aria-current]{color:var(--ink);font-weight:700;border-bottom-color:var(--shu)}
+.tb .vl-nav a[aria-current] b{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tb .vl-step{margin:0 0 28px}
+.tb .vl-step h2.sec{margin-top:8px}
+.tb .vl-q{border:1px solid var(--line);background:var(--card);padding:12px 14px;margin:0 0 12px;border-radius:2px}
+.tb .vl-q.vl-miss{border-color:var(--shu);box-shadow:inset 3px 0 0 var(--shu)}
+.tb .vl-q legend{font-weight:700;font-size:16px;line-height:1.5;padding:0 4px;float:left;width:100%;margin-bottom:8px}
+.tb .vl-opts{display:flex;flex-wrap:wrap;gap:8px;clear:both}
+.tb .vl-o{min-height:44px;font-size:15px!important}
+.tb .vl-how summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub);font-size:14px}
+.tb .vl-how p{font-size:14.5px;margin:4px 0 8px}
+.tb .vl-name{display:block;margin-top:10px;font-size:14px}
+.tb .vl-q input[type=text]{width:100%;max-width:420px;min-height:44px;font-size:16px}
+.tb .vl-dict a{display:inline-block;padding:10px 0}
+.tb .vl-res{border:1px solid var(--ink);background:var(--card);padding:14px 16px;margin:12px 0}
+.tb .vl-res h3{font-family:var(--serif);font-size:20px;margin:2px 0 8px;line-height:1.45}
+.tb .vl-res h4{font-size:15px;margin:12px 0 4px}
+.tb .vl-res.vl-low{box-shadow:inset 4px 0 0 #8a8a8a}
+.tb .vl-res.vl-mid{box-shadow:inset 4px 0 0 #b07a1a}
+.tb .vl-res.vl-high{box-shadow:inset 4px 0 0 var(--shu)}
+.tb .vl-need{font-weight:700;color:var(--shu)}
+.tb .vl-warn{color:var(--shu);font-size:14.5px}
+.tb .vl-key{font-size:17px;font-weight:600;line-height:1.6}
+.tb .vl-chips .chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tb .vl-chips .chip small{font-size:11px;opacity:.8}
+.tb #vl-kw{width:100%;min-height:44px;font-size:16px}
+.tb .vl-links .btn{margin:6px 6px 0 0}
+.tb .vl-read summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.tb .vl-help{margin-top:16px}
+.tb .vl-help h3{font-family:var(--serif);font-size:19px;margin:0 0 8px}
+.tb .vl-help textarea{width:100%;font-size:16px;min-height:96px}
+.tb .vl-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tb .vl-dl div{border:1px solid var(--line);padding:8px 10px;background:var(--paper)}
+.tb .vl-dl dt{font-size:13px;color:var(--sub)}
+.tb .vl-dl dd{margin:2px 0 0;font-weight:700;font-size:16px}
+.tb .vl-dl dd.vl-big{font-size:22px;font-family:var(--serif)}
+.tb .vl-bands p{margin:6px 0}
+.tb .vl-tab tr.on th{box-shadow:inset 3px 0 0 var(--shu)}
+.tb .vl-box{margin:16px 0}
+.tb .vl-box h3{font-size:17px;margin:0 0 6px}
+.tb .vl-rech{font-size:16px;margin:4px 0}
+.tb .vl-lform label{display:block;margin-top:8px}
+.tb .vl-lform input[type=text]{width:100%;max-width:480px;min-height:44px;font-size:16px}
+.tb .vl-size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tb .vl-size legend{grid-column:1/-1}
+.tb .vl-size input{max-width:none!important}
+.tb .vl-photos{list-style:none;padding:0;margin:6px 0}
+.tb .vl-photos label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.tb .vl-photos input{width:22px;height:22px;flex:0 0 auto}
+.tb .vl-nextp{margin-top:18px}
+.tb .vl-more a{display:inline-block;padding:10px 0;margin-right:8px}
+.tb .vl-srcs li{font-size:13.5px}
+.tb .vl-hero small.gsrc{display:block;margin-top:4px}
+@media(max-width:520px){.tb .vl-nav a{font-size:12px}.tb .vl-res h3{font-size:18.5px}}
+@media print{.tb .vl-nav{display:none}.tb .vl-step[hidden]{display:block!important}}
 
 /* TOMOBAKO の「出品・検索で使われる言葉」（ja/words/・en/words/。元 Japan Listing Decoder。scripts/antique_words.py の部品）。
    本文は <div class="tbw"> の中。TOMOBAKO の和紙・墨・朱の見た目に合わせ、注意の度合いは朱（注意）・黄土（参考）・緑青（良い印）の細い線で示す */
@@ -1087,6 +1181,7 @@ li.sc h4 a{min-width:44px}
 .sk-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.sk-toast a{color:#fff;font-weight:600}
 #sk-saved .sk-list{list-style:none;padding:0;margin:16px 0}
 #sk-saved .sk-list li{border:1px solid var(--line,#ddd);border-radius:var(--r,12px);padding:10px 12px;margin:0 0 10px;background:var(--card,#fff)}
+#sk-saved .sk-list li.sk-empty{border:0;background:none;padding:0}
 #sk-saved .sk-top{display:flex;align-items:baseline;gap:8px}
 #sk-saved .sk-top a{flex:1;font-weight:600}
 #sk-saved .sk-kind{font-size:12px;color:var(--sub,#666);border:1px solid var(--line,#ddd);border-radius:999px;padding:0 8px}
@@ -1100,6 +1195,71 @@ li.sc h4 a{min-width:44px}
 .sk-local{font-size:13px;color:var(--sub,#555)}
 @media print{.sk-bar,.sk-fb,.sk-act,.sk-calc,#sk-saved .sk-tools,#sk-saved textarea,#sk-saved .sk-del{display:none!important}#sk-saved .sk-pnote{display:block;white-space:pre-line}}
 @media(max-width:520px){.sk-bar .in{padding:6px 12px;gap:8px}.sk-search input{font-size:16px;padding:8px 10px 8px 32px;background-position:10px 50%}}
+.sk-fb .sk-fb-more{margin:6px 0 0}.sk-fb-more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+
+/* お問い合わせのページ（scripts/contact_form.py・data/design/contact.js。4つのサイト共通。build_pages.build_styles が全サイトの style.css に足す） */
+.cf-main{max-width:1080px;margin:0 auto;padding:20px max(16px,4vw) 40px}
+.cf-main h1{margin:.2em 0 .3em}
+.cf-main .lead{margin:.2em 0 .8em}
+.cf-form,.cf-done,.cf-mail{background:var(--card);border:1px solid var(--line);border-radius:var(--r,12px);padding:18px clamp(14px,3vw,24px);margin:16px 0}
+.cf-field{border:0;margin:0 0 18px;padding:0;min-inline-size:0}
+.cf-field>label,.cf-field>legend{display:block;font-weight:700;margin:0 0 4px;padding:0}
+.cf-req,.cf-opt{display:inline-block;font-size:12px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;margin-inline-start:6px;vertical-align:2px}
+.cf-req{background:var(--ac);color:var(--ac-ink,#fff)}
+.cf-opt{background:var(--soft);color:var(--sub);border:1px solid var(--line)}
+.cf-hint,.cf-note,.cf-count{color:var(--sub);font-size:14px;margin:0 0 6px;line-height:1.6}
+.cf-count{text-align:end;margin:4px 0 0}
+.cf-count.over{color:var(--warn);font-weight:700}
+.cf-radios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.cf-radio{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--fline);border-radius:10px;background:var(--field);cursor:pointer;font-weight:500}
+.cf-radio input{width:20px;height:20px;margin:0;accent-color:var(--ac);flex:none}
+.cf-radio:has(input:checked){border-color:var(--ac);background:var(--ac-soft);box-shadow:inset 0 0 0 1px var(--ac)}
+.cf-radio:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:2px}
+.cf-field.bad .cf-radio{border-color:var(--warn)}
+.cf-form select,.cf-form textarea,.cf-form input[type=email],.cf-form input[type=text]{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--fline);border-radius:10px;padding:10px 12px;min-height:48px}
+.cf-form textarea{min-height:180px;resize:vertical;line-height:1.7}
+.cf-form :is(select,textarea,input):focus-visible{outline:3px solid var(--ac);outline-offset:1px;border-color:var(--ac)}
+.cf-form [aria-invalid=true]{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.cf-pagerow{display:flex;gap:8px;align-items:stretch}
+.cf-pagerow input{flex:1}
+.cf-err{color:var(--warn);font-weight:700;font-size:14px;margin:6px 0 0}
+.cf-errs{border:2px solid var(--warn);border-radius:var(--r,12px);background:var(--card);padding:12px 16px;margin:12px 0}
+.cf-errs p{margin:0 0 4px;color:var(--warn)}
+.cf-errs ul{margin:0;padding-inline-start:1.2em}
+.cf-errs a{color:var(--warn)}
+.cf-errs:focus{outline:3px solid var(--warn);outline-offset:2px}
+.cf-hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.cf-privacy{background:var(--soft);border-radius:10px;padding:12px 16px;margin:6px 0 16px}
+.cf-main .cf-privacy h2,.cf-main .cf-mail h2,.cf-main .cf-done h2{font-size:17px;margin:0 0 6px;line-height:1.5}
+.cf-privacy ul{margin:0;padding-inline-start:1.2em;font-size:14px;line-height:1.7;color:var(--ink)}
+.cf-privacy li+li{margin-top:4px}
+.cf-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cf-btn,.cf-sub{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+.cf-btn{background:var(--ac);color:var(--ac-ink,#fff);border:1px solid var(--ac);min-width:min(100%,220px)}
+.cf-btn:disabled{opacity:.6;cursor:progress}
+.cf-sub{background:var(--card);color:var(--ink);border:1px solid var(--fline);padding:0 16px}
+.cf-pagerow .cf-sub{min-width:64px}
+.cf-btn:focus-visible,.cf-sub:focus-visible,.cf-copy:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.cf-done{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.cf-done.bad{border-color:var(--warn);box-shadow:inset 4px 0 0 var(--warn)}
+.cf-main .cf-done h2{font-size:20px}
+.cf-done h2:focus{outline:none}
+.cf-sum{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0 16px;font-size:15px}
+.cf-sum dt{color:var(--sub);font-weight:700}
+.cf-sum dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:560px){.cf-sum{grid-template-columns:1fr;gap:2px}.cf-sum dd{margin-bottom:8px}}
+.cf-mailrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px;font-size:17px}
+.cf-mailrow a{font-weight:700;overflow-wrap:anywhere}
+.cf-copy{min-height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid var(--fline);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.cf-copied{color:var(--ok);font-size:14px;font-weight:700}
+.cf-alert{border:1px solid var(--warn);border-radius:10px;padding:10px 14px;background:var(--card)}
+.cf-main>h1,.cf-main>.lead,.cf-main>.cf-note{max-width:760px}
+.cf-grid{display:grid;gap:0 28px;align-items:start}
+@media (min-width:960px){.cf-grid{grid-template-columns:minmax(0,1fr) 300px}.cf-side{position:sticky;top:calc(var(--barh,64px) + 16px)}.cf-side .cf-mail{margin-top:16px}.cf-side .cf-mailrow{font-size:16px}}
+.cf-mail{box-shadow:inset 0 3px 0 var(--ac)}
+.cf-main .cf-actions a.cf-btn,.cf-main .cf-actions a.cf-btn:visited{color:var(--ac-ink,#fff);text-decoration:none}
+.cf-main .cf-actions a.cf-sub,.cf-main .cf-actions a.cf-sub:visited{color:var(--ink);text-decoration:none}
+.cf-privacy li a,.cf-mailrow a{display:inline-flex;align-items:center;min-height:44px}
 
 /* 押す所は44px以上・薄すぎる文字をなくす（docs/PRINCIPLES.md 6a。全サイト共通。build_pages.py が style.css の最後に足す。
    tools/ux_check.py が測る）。見た目の大きさは変えず、押せる範囲だけを広げるものは padding と負の margin で */

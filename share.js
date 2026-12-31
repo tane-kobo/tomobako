@@ -28,8 +28,8 @@
     naver: ["NAVER", "https://share.naver.com/web/shareView?url=" + e(url) + "&title=" + e(title)],
     weibo: ["微博", "https://service.weibo.com/share/share.php?url=" + e(url) + "&title=" + e(title)]
   };
-  // 言語ごとに、その言語の人がふだん使うものを先に（docs/USERS.md）
-  var ORDER = { ja: ["line", "x", "threads", "fb"], en: ["x", "fb", "wa", "threads"], ko: ["naver", "fb", "x"],
+  // 言語ごとに、その言語の人がふだん使うものを先に（docs/USERS.md）。海外の人は LINE をあまり使わない：英語は WhatsApp を先に、LINE は日本語と繁体字（台湾）だけ
+  var ORDER = { ja: ["line", "x", "threads", "fb"], en: ["wa", "x", "fb", "threads"], ko: ["naver", "fb", "x"],
     "zh-hans": ["weibo"], "zh-hant": ["line", "fb", "threads"] }[L];
   function count(k) { try { if (typeof signal === "function") signal("share", L + "_" + k); } catch (_) { /* 数えられなくても共有はできる */ } }
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };

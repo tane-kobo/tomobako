@@ -226,18 +226,20 @@ const ML_ADD_T = {"ja": {"add": "持っている品の記録に追加", "again":
   $("ml-imp").addEventListener("change", e => {
     const f = e.target.files && e.target.files[0]; e.target.value = "";
     if (!f) return;
-    f.text().then(text => {
+    // 表計算ソフト（日本語の Excel など）で保存し直した CSV は Shift_JIS のことがあるため、UTF-8 で読めなければ Shift_JIS で読む（2027-01-01 QA）
+    f.arrayBuffer().then(buf => { try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (err) { try { return new TextDecoder("shift_jis").decode(buf); } catch (e2) { return ""; } } }).then(text => {
       let got = null;
       try { const j = JSON.parse(text); got = Array.isArray(j) ? j : Array.isArray(j.items) ? j.items : null; } catch (err) { got = fromCSV(text); }
       if (!got || !got.length) { msg(T.imp_bad); return; }
       const xs = load(), have = new Set(xs.map(x => String(x.t))), key = x => [x.n, x.mk, x.r, x.m, x.id, x.mid].join("\u0001"), haveK = new Set(xs.map(key));
       let n = 0, dup = 0, ths = xs.filter(x => x.th).length;
-      got.map(clean).filter(x => x.n).forEach(x => {
+      got.filter(x => x && typeof x === "object").map(clean).filter(x => x.n).forEach(x => {   // 中身の壊れた控え（null・数字だけ）で止まらない
         if ((x.t && have.has(String(x.t))) || haveK.has(key(x))) { dup++; return; }
         if (!x.t) x.t = newT();
         if (x.th) { if (ths >= C.thumbMax) delete x.th; else ths++; }
         xs.push(x); have.add(String(x.t)); haveK.add(key(x)); n++;
       });
+      if (!n && !dup) { msg(T.imp_bad); return; }
       if (!save(xs)) { msg(T.store_full); return; }
       draw(); msg(fill(T.imp_ok, { n }) + (dup ? fill(T.imp_dup, { d: dup }) : ""));
     }, () => msg(T.imp_bad));

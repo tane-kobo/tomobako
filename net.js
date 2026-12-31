@@ -9,7 +9,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const yen = n => T.yen.replace("{n}", Math.round(n).toLocaleString("ja-JP"));
   const fee = (p, rate) => C.round === "ceil" ? Math.ceil(p * rate) : C.round === "round" ? Math.round(p * rate) : Math.floor(p * rate);
-  const num = id => { const v = parseInt(String($(id).value).replace(/[^0-9]/g, ""), 10); return isFinite(v) && v > 0 ? v : 0; };
+  const num = id => { const r = String($(id).value).trim(); if (/^[-−]/.test(r)) return 0;   // マイナスは使わない（2026-12-31：「-100」が100円として計算されていた）
+    const v = parseInt(r.replace(/[^0-9]/g, ""), 10); return isFinite(v) && v > 0 ? v : 0; };
   const q = new URLSearchParams(location.search);
   const item = C.items[q.get("item") || ""] ? q.get("item") : "";
 
@@ -28,14 +29,16 @@
   }
   $("nt-rangeb").addEventListener("click", () => { openRange(true); $("nt-p2").focus(); });
 
-  // 送料：[メルカリ, ヤフオク]（null＝分からない＝引かない）
+  // 送料：売り先ごと（null＝分からない＝引かない）。PK の順で画面に並ぶ
+  const PK = ["mercari", "yahoo", "rakuma"];
+  const each = f => Object.fromEntries(PK.map(k => [k, f(k)]));
   function shipping() {
     const s = $("nt-s").value;
     $("nt-sxbox").hidden = s !== "own";
-    if (s === "own") { const v = num("nt-sx"); return { m: v || null, y: v || null, kind: v ? "own" : "" }; }
-    if (C.ship[s]) return { m: C.ship[s].mercari, y: C.ship[s].yahoo, kind: "table" };
-    if (s === "big") return { m: null, y: null, kind: "big" };
-    return { m: null, y: null, kind: "" };
+    if (s === "own") { const v = num("nt-sx"); return { ...each(() => v || null), kind: v ? "own" : "" }; }
+    if (C.ship[s]) return { ...each(k => C.ship[s][k]), kind: "table" };
+    if (s === "big") return { ...each(() => null), kind: "big" };
+    return { ...each(() => null), kind: "" };
   }
   const span = (a, b) => (b && b !== a) ? `${T.approx}${yen(Math.min(a, b))}${T.range_sep}${yen(Math.max(a, b))}` : `${T.approx}${yen(a)}`;
   const spanNet = (a, b) => (b !== null && b !== a) ? `${T.approx}${yen(Math.max(0, Math.min(a, b)))}${T.range_sep}${yen(Math.max(0, Math.max(a, b)))}` : `${T.approx}${yen(Math.max(0, a))}`;
@@ -58,28 +61,35 @@
     const p2 = p2raw && p2raw !== p1 ? p2raw : 0;
     const lo = p2 ? Math.min(p1, p2) : p1, hi = p2 ? Math.max(p1, p2) : 0;
     const netOf = (p, rate, s) => p - fee(p, rate) - (s || 0);
-    const pf = (pk, sk) => {
-      const rate = C.rate[pk], s = sh[sk];
+    const pf = pk => {
+      const rate = C.rate[pk];
+      // この値段では使えない便（例：ラクマのゆうパックは750円以上の品物）＝送料を引かずに、そう書く
+      const min = sh.kind === "table" && C.shipmin && C.shipmin[$("nt-s").value] ? C.shipmin[$("nt-s").value][pk] || 0 : 0;
+      const under = min && lo < min;
+      const s = under ? null : sh[pk];
       const a = netOf(lo, rate, s), b = hi ? netOf(hi, rate, s) : null;
       const feeTxt = hi ? `${yen(fee(lo, rate))}${T.range_sep}${yen(fee(hi, rate))}` : yen(fee(lo, rate));
       let shipTxt;
-      if (s !== null && s !== undefined) shipTxt = `${esc(T.ship)} ${yen(s)}`;
+      const sl = sh.kind === "table" && C.shipl && C.shipl[$("nt-s").value] ? C.shipl[$("nt-s").value][pk] : "";
+      if (s !== null && s !== undefined) shipTxt = `${esc(T.ship)} ${yen(s)}` + (sl ? `${L === "ja" ? "（" : " ("}${esc(sl)}${L === "ja" ? "）" : ")"}` : "");
+      else if (under) shipTxt = esc(T.ship_min.replace("{n}", yen(min)));
       else if (sh.kind === "big") shipTxt = pk === "mercari" ? esc(T.ship_big_m.replace("{ex}", C.large.slice(0, 3).map(z => `${z[0]}: ${yen(z[1])}`).join(" / "))) : esc(T.ship_big_y);
       else shipTxt = esc(T.ship_unknown);
       const neg = (b !== null ? Math.max(a, b) : a) <= 0;
-      return { a, b, html: neg ? `<b class="nt-neg">${esc(T.minus)}</b>` : `<span class="nt-k">${esc(T.net)}</span> <b>${spanNet(a, b)}</b>`,
+      return { a, b, s, html: neg ? `<b class="nt-neg">${esc(T.minus)}</b>` : `<span class="nt-k">${esc(T.net)}</span> <b>${spanNet(a, b)}</b>`,
         rows: `${esc(T.fee)} ${feeTxt}${L === "ja" ? "（" : " ("}${Math.round(rate * 100)}%${L === "ja" ? "）・" : ") · "}${shipTxt}` };
     };
-    const m = pf("mercari", "m"), y = pf("yahoo", "y");
+    const R = each(pf), m = R.mercari, y = R.yahoo, r = R.rakuma;
     const pTxt = span(lo, hi).replace(T.approx, "");
-    const best = Math.max(0, Math.min(m.a, y.a));
-    let sum = `<div class="nt-sum"><h2 class="sec">${esc(T.sum_h)}</h2><p class="nt-sum1">${esc(T.sum).replace("{p}", `<b>${pTxt}</b>`).replace("{m}", `<b>${spanNet(m.a, m.b).replace(T.approx, "")}</b>`).replace("{y}", `<b>${spanNet(y.a, y.b).replace(T.approx, "")}</b>`)}` +
-      (sh.m === null || sh.y === null ? ` <span class="nt-ns">${esc(T.sum_noship)}</span>` : "") + `</p>` +
+    const best = Math.max(0, Math.min(...PK.map(k => R[k].a)));
+    let sum = `<div class="nt-sum"><h2 class="sec">${esc(T.sum_h)}</h2><p class="nt-sum1">${esc(T.sum).replace("{p}", `<b>${pTxt}</b>`).replace("{m}", `<b>${spanNet(m.a, m.b).replace(T.approx, "")}</b>`).replace("{y}", `<b>${spanNet(y.a, y.b).replace(T.approx, "")}</b>`).replace("{r}", `<b>${spanNet(r.a, r.b).replace(T.approx, "")}</b>`)}` +
+      (PK.some(k => sh[k] === null) ? ` <span class="nt-ns">${esc(T.sum_noship)}</span>` : "") + `</p>` +
       (best > 0 ? `<p>${esc(T.sum_buy).replace("{x}", `<b>${yen(best)}</b>`)}</p>` : "") + `</div>`;
     const cards = [
       card("kaitori", null, `<b>${esc(T.ch.kaitori.net)}</b>`, ""),
       card("mercari", null, m.html, m.rows),
       card("yahoo", null, y.html, y.rows),
+      card("rakuma", null, r.html, r.rows),
       card("consign", null, `<b>${esc(T.ch.consign.net)}</b>`, ""),
       card("give", null, `<b>${esc(T.ch.give.net)}</b>`, ""),
     ];
