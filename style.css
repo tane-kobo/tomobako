@@ -545,7 +545,7 @@ body.tb-ja{font-size:18px;line-height:1.9}
 .guard .gsrc{font-size:14px;color:var(--sub)}
 .guard a[href^="tel:"]{font-weight:700;display:inline-block;min-width:44px;padding-block:10px;margin-block:-10px;text-align:center}
 /* 取り分ける物（ja/sort.html） */
-.steps.big{padding-left:1.4em}.steps.big li{margin:0 0 14px}.steps.big b{display:block}
+.steps.big{padding-left:1.4em;font-size:inherit;font-weight:inherit;line-height:inherit;color:inherit;font-variant-numeric:normal}.steps.big li::marker{color:var(--shu);font-family:var(--serif)}.steps.big li{margin:0 0 14px}.steps.big b{display:block}
 details.room{border:1px solid var(--line);background:var(--card);border-radius:var(--r);margin:0 0 10px}
 details.room>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:14px;padding:6px 16px;flex-wrap:wrap}
 details.room>summary .gh{font-family:var(--serif);font-weight:600;font-size:1.1em}
@@ -592,6 +592,226 @@ table.famt .pm,.pr-only{display:none}
 @media print{table.famt th:nth-child(1),table.famt td:nth-child(1){min-width:9em}}
 .famf label{font-size:16px}
 li.sc h4 a{min-width:44px}
+/* 困ったときの決まり（scripts/antique_guides.py）：トップと取り分けのページの4つのリンク */
+.gdl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.gdl li{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gdl a{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:16px 18px;color:var(--ink);text-decoration:none}
+.gdl a:hover{background:var(--card)}
+.gdl b{font-family:var(--serif);font-size:17px}
+.gdl span{font-size:14px;color:var(--sub);line-height:1.7}
+.gsrc{color:var(--sub);font-size:12.5px}
+.tb-ja .gsrc{font-size:13.5px}
+/* 品目・作り手のページの最初の画面の「相場の目安」（antique_depth.glance_html） */
+.dp-glance{margin:14px 0 6px;padding:14px 16px;border:1px solid var(--line2);border-left:3px solid var(--shu);background:var(--card)}
+.dp-glance h2{font-family:var(--serif);font-size:17px;margin:0 0 8px}
+.dp-glance ul{list-style:none;margin:0;padding:0}
+.dp-glance li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:7px 0;border-top:1px dashed var(--line2)}
+.dp-glance li:first-child{border-top:0}
+.dp-glance li b{flex:1 1 100%;font-weight:600;font-size:14.5px}
+.dp-glance li span{font-family:var(--serif);font-size:16.5px}
+.dp-glance li small{color:var(--sub);font-size:13px}
+.dp-glance .dp-up{margin:8px 0 0;font-size:14px;color:var(--sub);line-height:1.75}
+.dp-glance .dp-up b{display:block;color:var(--ink)}
+.dp-glance .dp-gl-f{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.dp-glance .dp-gl-f a{display:inline-block;min-height:44px;line-height:44px}
+.tb-ja .dp-glance li small,.tb-ja .dp-glance .dp-gl-f{font-size:14px}
+.gsrc a{display:inline-block;padding:14px 2px;margin:-14px 0}
+
+/* TOMOBAKO「写真で調べる」（scripts/antique_photo.py・data/design/antique-photo.js） */
+.ph-safe{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);padding:10px 14px;margin:14px 0;font-size:15px}
+.ph-safe b{color:var(--ok)}
+.ph-safe.sm{font-size:14px;margin-top:10px}
+.ph-acts{display:flex;flex-wrap:wrap;gap:0;margin:8px 0}
+.tb label.btn{cursor:pointer}
+.tb label.btn:focus-within{outline:2px solid var(--shu);outline-offset:2px}
+.ph-steps ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:18px 0 0}
+.ph-steps a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;border-radius:2px}
+.ph-steps a span,.ph-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--shu);color:#fff;font-size:13px;font-weight:700;font-family:var(--sans);flex:none}
+.ph-n{margin-right:10px;vertical-align:2px}
+.ph-sec{scroll-margin-top:90px}
+.ph-shots{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;counter-reset:sh}
+.ph-shots li{background:var(--card);border:1px solid var(--line);padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start;counter-increment:sh}
+.ph-shots b{font-family:var(--serif);font-size:17px}
+.ph-shots b:before{content:counter(sh) ". ";color:var(--shu)}
+.ph-shots p{margin:4px 0 0;font-size:14.5px;line-height:1.7}
+.ph-ic{color:var(--ink);background:var(--paper2);border-radius:4px}
+.ph-ic .ac{stroke:var(--shu)}
+.ph-dont{font-size:14.5px;border-left:3px solid var(--shu);padding-left:12px}
+/* 写真を見る所 */
+.ph-view{margin:12px 0}
+.ph-stage{position:relative;overflow:hidden;background:#2a2622;border:1px solid var(--line);aspect-ratio:4/3;display:grid;place-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ph-stage.zoomed{touch-action:none;cursor:grab}
+.ph-stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;transition:transform .08s linear;pointer-events:none}
+.ph-stage .ph-empty{color:#efe9de;margin:0;padding:16px;text-align:center;font-size:14.5px}
+.ph-tools{display:flex;flex-wrap:wrap;gap:0;margin-top:6px}
+.tb .ph-tools button{min-width:46px;padding:0 14px;justify-content:center}
+.tb .ph-tools button[aria-pressed=true]{background:var(--shu);border-color:var(--shu)}
+.tb button.ghost:not(.chip):not(.cp){background:transparent;color:var(--ink)}
+.tb button.ghost:not(.chip):not(.cp):hover{background:var(--card);color:var(--ink)}
+.ph-err{color:var(--warn);font-weight:600;margin:8px 0}
+.ph-thumbs{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:10px 0 0}
+.tb .ph-th{width:64px;height:64px;min-height:64px;padding:0;margin:0;background:var(--paper2);border:2px solid var(--line2);overflow:hidden}
+.tb .ph-th[aria-current=true]{border-color:var(--shu)}
+.ph-th img{width:100%;height:100%;object-fit:cover}
+/* 質問 */
+.ph-q fieldset{margin:0 0 14px}
+.ph-q .tg .tgt{display:flex;flex-direction:column;line-height:1.35}
+.ph-q .tg small{font-size:12px;color:var(--sub);line-height:1.4;margin-top:2px}
+.ph-q .tg:has(small){align-items:flex-start;text-align:left;max-width:100%}
+.ph-q .tg:has(small) input{margin-top:3px}
+.ph-chars{display:block;font-size:14px;margin-top:6px}
+.ph-chars input,.ph-note input,.ph-ask input[type=number],.ph-ask input[type=text]{display:block;width:100%;min-height:46px;margin-top:4px}
+/* 見比べ */
+.ph-cmpbox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 10px;padding:8px 0;border-bottom:1px solid var(--line);scroll-margin-top:120px;max-width:820px}
+.ph-cside{min-width:0}
+.ph-ch{font-size:13.5px;font-weight:700;margin:0 0 4px;color:var(--sub)}
+.ph-ch b{color:var(--ink)}
+.ph-cmpbox .ph-view{margin:0}
+.ph-cmpbox .ph-stage{aspect-ratio:1/1}
+#ph-refbox{max-height:min(70vh,520px);overflow:auto}
+#ph-refbox>.ph-empty{background:var(--paper2);border:1px dashed var(--line2);aspect-ratio:1/1;display:grid;place-items:center;margin:0;padding:12px;font-size:14px;text-align:center}
+.ph-ref{margin:0 0 12px}
+.ph-rf{aspect-ratio:1/1;background:var(--paper2);overflow:hidden}
+.ph-rf img{width:100%;height:100%;object-fit:contain}
+.ph-ref figcaption{font-size:12.5px;line-height:1.5;margin-top:4px}
+.ph-ref figcaption span{display:block}
+.ph-ref .cr{color:var(--sub)}
+.ph-look{font-size:13.5px;margin:6px 0 0;padding-left:1.3em;line-height:1.6}
+@media (max-width:700px){.ph-cmpbox{gap:8px}#ph-refbox{max-height:none}}
+/* 候補 */
+.ph-cands{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:10px}
+.ph-c{display:grid;grid-template-columns:120px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);padding:12px}
+.ph-c.on{border-color:var(--shu);box-shadow:inset 3px 0 0 var(--shu)}
+.ph-c[hidden]{display:none}
+.ph-cv{aspect-ratio:1/1;overflow:hidden;background:var(--paper2)}
+.ph-cv img{width:100%;height:100%;object-fit:cover}
+.ph-cv.plate{display:grid;place-items:center;font-family:var(--serif);font-size:34px;color:var(--sub)}
+.ph-ct b{font-family:var(--serif);font-size:17px;display:block}
+.ph-ct small{color:var(--sub);font-size:13px}
+.tb details.ph-fl{margin:4px 0;background:none;border:0;padding:0}
+.ph-fl summary{cursor:pointer;font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0;color:var(--ink);list-style:none;gap:6px}
+.ph-fl summary::-webkit-details-marker{display:none}
+.ph-fl summary:before{content:"＋";color:var(--shu);font-weight:700}
+.ph-fl[open] summary:before{content:"－"}
+.ph-fl ol{font-size:14px;margin:4px 0;padding-left:1.3em;line-height:1.65}
+.ph-ca{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:-4px}
+.tb .ph-ca button{min-height:44px;padding:0 14px;font-size:13.5px;margin:4px 6px 0 0}
+.ph-go{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:14px}
+@media (max-width:520px){.ph-c{grid-template-columns:84px 1fr;gap:10px}}
+.ph-mk h3{font-size:18px;margin:26px 0 8px}
+.ph-mk[hidden]{display:none}
+.ph-mk0{font-size:14.5px}
+/* 質問文 */
+.ph-chosen{font-size:15px}
+.ph-chosen b{font-family:var(--serif)}
+.tb .ph-chosen button{min-height:44px;padding:0 12px;font-size:13.5px;margin:0 6px}
+.ph-chosen a{display:inline-flex;min-height:44px;align-items:center}
+.ph-note{display:block;margin:10px 0}
+#ph-prompt{width:100%;font:14px/1.7 var(--sans);padding:12px;border:1px solid var(--fline);background:var(--field);color:var(--ink);resize:vertical;margin-top:10px}
+.ph-warn h3{font-size:17px;margin:4px 0 6px}
+.ph-warn ul{margin:0;padding-left:1.2em;font-size:14.5px}
+/* 確かめる */
+.ph-check{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.ph-check li{display:grid;grid-template-columns:48px 1fr;align-items:start;background:var(--card);border:1px solid var(--line);padding:6px 10px 6px 4px}
+.ph-check li.done{background:var(--paper2)}
+.ph-check li.done b{text-decoration:line-through;text-decoration-color:var(--ok)}
+.ph-ckb{display:grid;place-items:center;width:48px;height:48px;cursor:pointer}
+.ph-ckb input{width:22px;height:22px;accent-color:var(--ok)}
+.ph-check a{display:block;color:var(--ink);text-decoration:none;padding:6px 0;min-height:44px}
+.ph-check a b{display:block;font-family:var(--serif);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.ph-check a span{font-size:14px;color:var(--sub)}
+.ph-repro{grid-column:2;font-size:13.5px;margin:0 0 6px;color:var(--ink)}
+.ph-ja{background:var(--card);border:1px solid var(--line);padding:12px 14px;font-size:15px}
+.tb details.ph-src{margin:40px 0 10px;font-size:13.5px}
+.ph-src summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+/* 品目のページなどからの入口 */
+.ph-door{margin:12px 0 0}
+.ph-door a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line2);background:var(--card);color:var(--ink);text-decoration:none;font-size:14.5px;border-radius:2px}
+.ph-door a:before{content:"";width:20px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M2 4h4l1.5-2h5L14 4h4v11H2z' fill='none' stroke='black' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='9' r='3.2' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M2 4h4l1.5-2h5L14 4h4v11H2z' fill='none' stroke='black' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='9' r='3.2' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+@media print{.ph-stage,.ph-tools,.ph-thumbs,.ph-cmpbox{display:none}}
+.ph-ask .tg input{width:auto;min-height:0}
+.tb .ph-ask .tags{margin-top:12px}
+#ph-main{max-width:760px}
+
+/* TOMOBAKO の道具：手取りの計算（net.html）・持っている品の記録（mylist.html）・「記録に追加」のボタン（scripts/antique_tools.py） */
+.nt-safe{font-size:14.5px;color:var(--sub);border-left:3px solid var(--ok);padding:4px 0 4px 12px;margin:12px 0 0}
+.nt-form label{display:block;margin:14px 0 6px;font-size:15px;color:var(--ink);font-weight:600}
+.nt-form label.nt-big{font-size:17px;margin-top:0}
+.nt-form .nt-num{width:100%;max-width:320px;min-height:52px;font-size:22px;padding:0 12px;font-variant-numeric:tabular-nums}
+.nt-form select{width:100%;max-width:520px;min-height:48px;font-size:16px}
+.nt-form .hint{margin:6px 0 0}
+.tb .nt-rangeb{background:transparent;color:var(--ac);border:1px dashed var(--line2);font-weight:500;letter-spacing:.02em;padding:0 14px}
+.nt-out{margin:8px 0 0}
+.nt-empty{color:var(--sub);background:var(--card);border:1px dashed var(--line2);padding:16px 18px}
+.nt-sum{background:var(--card);border:1px solid var(--ink);box-shadow:inset 3px 0 0 var(--shu);padding:6px 20px 14px;margin:0 0 16px}
+.nt-sum h2.sec{margin:14px 0 4px;border:0;padding:0}
+.nt-sum p{margin:6px 0;font-size:16.5px}
+.nt-sum b{font-size:1.12em;font-variant-numeric:tabular-nums}
+.nt-ns{font-size:14px;color:var(--sub)}
+.nt-cards{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.nt-c{background:var(--card);border:1px solid var(--line);padding:14px 18px}
+.nt-c h3{margin:2px 0 6px;font-size:18px}
+.nt-net{margin:0 0 4px;font-size:16px}
+.nt-net b{font-size:21px;font-variant-numeric:tabular-nums}
+.nt-net .nt-k{font-size:13.5px;color:var(--sub)}
+.nt-net .nt-neg{font-size:16px;color:var(--warn)}
+.nt-brk{margin:0 0 8px;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.nt-c dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14.5px}
+.nt-c dt{color:var(--sub);font-weight:600;white-space:nowrap}
+.nt-c dd{margin:0}
+.nt-l{margin:10px 0 0}
+.nt-l a{display:inline-flex;align-items:center;min-height:44px}
+.nt-how{margin:26px 0 0;background:var(--card);border:1px solid var(--line);padding:4px 18px}
+.nt-how summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.nt-tab td{font-variant-numeric:tabular-nums}
+/* 道具への入口（トップ・どこで売る・取り分け） */
+.tl-door{margin-top:26px}
+/* 「記録に追加」 */
+.ml-add{margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.ml-add .ml-addb{margin:0}
+.ml-addmsg{font-size:14.5px}
+.ml-addmsg a{display:inline-flex;align-items:center;min-height:44px}
+/* 持っている品の記録 */
+.ml-empty{background:var(--card);border:1px dashed var(--line2);padding:12px 18px;margin:10px 0 18px}
+.ml-filter{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:8px 0 0}
+.ml-fd{display:flex;flex-wrap:wrap;gap:8px}
+.tb .ml-f{min-height:44px;font-size:15px}
+.tb .ml-f small{color:var(--sub);font-size:12.5px}
+.tb .ml-f.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.tb .ml-f.on small{color:var(--paper)}
+.ml-fr{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ml-fr select{min-height:44px;font-size:16px}
+.ml-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ml-it{background:var(--card);border:1px solid var(--line);padding:12px 16px 8px}
+.ml-top{display:flex;align-items:flex-start;gap:12px}
+.ml-top h3{flex:1;margin:6px 0;font-size:18.5px;line-height:1.45}
+.ml-top h3 a{display:inline-flex;min-height:44px;align-items:center}
+.ml-th{width:80px;height:80px;object-fit:cover;border:1px solid var(--line);flex:none}
+.tb .ml-del{margin:0;min-width:64px;padding:0 12px}
+.ml-dec{margin:6px 0 4px}
+.ml-dec .tg{min-height:44px;font-size:15.5px!important}
+.ml-fields{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:8px 0 0}
+.ml-fields label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ml-fields input,.ml-fields select{min-height:46px;font-size:16px;width:100%}
+.ml-thb{margin:8px 0 4px}
+.tb .ml-thadd,.tb .ml-thdel{font-size:14px;padding:0 14px}
+.ml-tw{margin-top:10px}
+.ml-acts p{margin:8px 0}
+.tb .ml-impb{cursor:pointer}
+.ml-msg{font-weight:600;color:var(--ok);min-height:1.5em}
+.tb .ml-clear{color:var(--warn);border-color:var(--warn)}
+@media print{
+ .shr,.sk-fb,.sk-act,.sk-save,.nt-acts,.tl-door,.ml-add{display:none!important}
+ .nt-out .nt-l{display:none}
+ .nt-c{break-inside:avoid;border:1px solid #555}
+ .nt-sum{border:1px solid #555;box-shadow:none}
+ .nt-how{border:0;padding:0}
+ .nt-how[open] summary,.nt-how summary{font-size:12pt}
+ .ml-print h2{font-size:18pt;margin:0 0 6pt}
+ table.ml-ptab td.box{width:8em}
+ table.ml-ptab img{vertical-align:middle}
+}
+.ml-golist{display:inline-flex;align-items:center;min-height:44px}
 
 /* TOMOBAKO の「出品・検索で使われる言葉」（ja/words/・en/words/。元 Japan Listing Decoder。scripts/antique_words.py の部品）。
    本文は <div class="tbw"> の中。TOMOBAKO の和紙・墨・朱の見た目に合わせ、注意の度合いは朱（注意）・黄土（参考）・緑青（良い印）の細い線で示す */
@@ -734,6 +954,108 @@ li.sc h4 a{min-width:44px}
 .w-link .chips{margin:6px 0 2px}
 @media(max-width:600px){.w-stats b{font-size:28px}.tbw .gbar{top:96px}.tbw .kv>div{border-right:0;border-bottom:1px solid var(--line)}.tbw .kv>div:last-child{border-bottom:0}}
 
+/* scripts/area_guide.py・trip_chrome.py の icon_css() が作る */
+:where(.icm){display:inline-block;width:20px;height:20px}
+.icm{background:currentColor;-webkit-mask:var(--icm) center/contain no-repeat;mask:var(--icm) center/contain no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media(forced-colors:active){.icm,i.fold-ic{background:CanvasText;forced-color-adjust:none}}
+.icm-shopping{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2'/%3E%3C/svg%3E")}
+.icm-luxury{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16M15 4l-3 16'/%3E%3C/svg%3E")}
+.icm-dining{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8'/%3E%3C/svg%3E")}
+.icm-street-food{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='9' r='3'/%3E%3Ccircle cx='15' cy='9' r='3'/%3E%3Cpath d='M4 21L19 4'/%3E%3C/svg%3E")}
+.icm-nightlife{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14l-7 8zM12 12v7M8 21h8'/%3E%3C/svg%3E")}
+.icm-culture{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M6 20v-8M18 20v-8M3 12h18M5 12l7-7 7 7'/%3E%3C/svg%3E")}
+.icm-temples-shrines{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M5 6l1-2h12l1 2M7 6v14M17 6v14M5 10h14'/%3E%3C/svg%3E")}
+.icm-history{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M6 17h12M7 17V9M12 17V9M17 17V9M4 9l8-5 8 5z'/%3E%3C/svg%3E")}
+.icm-museums{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='12' rx='1'/%3E%3Cpath d='M8 13l3-3 2 2 3-3M8 21h8M12 17v4'/%3E%3C/svg%3E")}
+.icm-anime-pop{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z'/%3E%3C/svg%3E")}
+.icm-nature{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-6M6 15l6-11 6 11zM8 15l-3 5h14l-3-5'/%3E%3C/svg%3E")}
+.icm-onsen{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15c0 3 4 5 8 5s8-2 8-5H4zM8 11c-1-1.5 1-2.5 0-4M12 11c-1-1.5 1-2.5 0-4M16 11c-1-1.5 1-2.5 0-4'/%3E%3C/svg%3E")}
+.icm-views{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.icm-family{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='6' r='2.5'/%3E%3Ccircle cx='16' cy='8' r='2'/%3E%3Cpath d='M4 21v-6a4 4 0 018 0v6M13 21v-5a3 3 0 016 0v5'/%3E%3C/svg%3E")}
+.icm-business{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='1'/%3E%3Cpath d='M9 7V4h6v3M3 12h18'/%3E%3C/svg%3E")}
+.icm-local-life{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6'/%3E%3C/svg%3E")}
+.icm-markets{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l2-5h14l2 5M3 9h18v2a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM5 13v7h14v-7'/%3E%3C/svg%3E")}
+.icm-waterfront{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 16c2 0 2 2 4.5 2S10 16 12 16s2 2 4.5 2S19 16 21 16M3 20c2 0 2 2 4.5 2M6 13l6-9 6 9z'/%3E%3C/svg%3E")}
+.icm-theatre{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v6a8 8 0 01-16 0zM9 9h.01M15 9h.01M9 13c1.5 1.5 4.5 1.5 6 0'/%3E%3C/svg%3E")}
+.icm-sight{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
+.icm-experience{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3v18M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E")}
+.icm-clock{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.icm-yen{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l6 8 6-8M12 12v8M8 13h8M8 16h8'/%3E%3C/svg%3E")}
+.icm-walk{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13' cy='4' r='2'/%3E%3Cpath d='M10 21l2-6-2-3 1-5 3 3 3 1M8 12l2-5'/%3E%3C/svg%3E")}
+.icm-train{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='13' rx='3'/%3E%3Cpath d='M5 10h14M8 20l-2 2M16 20l2 2M9 13h.01M15 13h.01'/%3E%3C/svg%3E")}
+.icm-taxi{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16V11l2-5h12l2 5v5M4 16h16M4 16v2h3v-2M17 16v2h3v-2M9 3h6v3'/%3E%3C/svg%3E")}
+.icm-plane{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 16l20-7-3-2-8 3-5-5-2 1 3 6-4 2-2-1-1 1z'/%3E%3C/svg%3E")}
+.icm-warn{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2zM12 10v5M12 18h.01'/%3E%3C/svg%3E")}
+.icm-pin{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
+.icm-check{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E")}
+.icm-flag{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E")}
+.icm-calendar{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='1'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+.icm-shop{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2'/%3E%3C/svg%3E")}
+:where(.icm.icm12){width:12px;height:12px}
+:where(.icm.icm14){width:14px;height:14px}
+:where(.icm.icm16){width:16px;height:16px}
+:where(.icm.icm18){width:18px;height:18px}
+:where(.icm.icm22){width:22px;height:22px}
+:where(.icm.icm24){width:24px;height:24px}
+:where(.icm.icm26){width:26px;height:26px}
+:where(.icm.icm28){width:28px;height:28px}
+:where(.icm.icm32){width:32px;height:32px}
+:where(.icm.icm36){width:36px;height:36px}
+:where(.icm.icm40){width:40px;height:40px}
+:where(.icm.icm48){width:48px;height:48px}
+.icm-c-search{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E")}
+.icm-c-globe{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'/%3E%3C/svg%3E")}
+.icm-c-user{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.5 20c.8-3.6 3.8-5.6 7.5-5.6s6.7 2 7.5 5.6'/%3E%3C/svg%3E")}
+.icm-c-sliders{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='17' r='2'/%3E%3C/svg%3E")}
+.icm-c-cross{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z'/%3E%3C/svg%3E")}
+.icm-c-phone{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h3.5l1.5 4-2 1.5a11 11 0 006.5 6.5L16 14l4 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z'/%3E%3C/svg%3E")}
+.icm-c-bed{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5'/%3E%3Ccircle cx='7' cy='11' r='1.8'/%3E%3C/svg%3E")}
+.icm-c-clipboard{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4.5' width='14' height='16.5' rx='2'/%3E%3Cpath d='M9 4.5V3h6v1.5M8.5 12l2.5 2.5L15.5 10'/%3E%3C/svg%3E")}
+.icm-c-compass{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
+.icm-c-map{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'/%3E%3C/svg%3E")}
+.icm-c-list{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/%3E%3C/svg%3E")}
+.icm-c-pin{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
+.icm-c-food{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8'/%3E%3C/svg%3E")}
+.icm-c-medical{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='6.5' width='17' height='13' rx='2'/%3E%3Cpath d='M9 6.5V4.5h6v2M12 10v6M9 13h6'/%3E%3C/svg%3E")}
+.icm-c-sign{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3.5' width='16' height='10' rx='1.5'/%3E%3Cpath d='M12 13.5V21M8 21h8M8 7.5h8M8 10h5'/%3E%3C/svg%3E")}
+.icm-c-apps{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='2.5' width='11' height='19' rx='2.5'/%3E%3Cpath d='M11 18.5h2'/%3E%3C/svg%3E")}
+.icm-c-luggage{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='7' width='14' height='13' rx='2'/%3E%3Cpath d='M9 7V4h6v3M9 11v5M15 11v5M8 20v1.5M16 20v1.5'/%3E%3C/svg%3E")}
+.icm-c-train{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='13' rx='3'/%3E%3Cpath d='M5 10h14M8 20l-2 2M16 20l2 2M9 13h.01M15 13h.01'/%3E%3C/svg%3E")}
+.icm-c-taxi{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16V11l2-5h12l2 5v5M4 16h16M4 16v2h3v-2M17 16v2h3v-2M9 3h6v3'/%3E%3C/svg%3E")}
+.icm-c-atm{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='12' rx='2'/%3E%3Cpath d='M3 10h18M7 15h3'/%3E%3C/svg%3E")}
+.icm-c-locker{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='1.5'/%3E%3Cpath d='M12 3v18M9 9v2M15 9v2'/%3E%3C/svg%3E")}
+.icm-c-toilet{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='5' r='1.8'/%3E%3Ccircle cx='16' cy='5' r='1.8'/%3E%3Cpath d='M6 21v-6H5l1.5-6h3L11 15h-1v6M14.5 9h3v6h-.5v6h-2v-6h-.5zM12 3v18'/%3E%3C/svg%3E")}
+.icm-c-store{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l1.5-5h13L20 9M4 9h16v2a2.7 2.7 0 01-5.3 0 2.7 2.7 0 01-5.4 0A2.7 2.7 0 014 11zM5.5 13v7h13v-7'/%3E%3C/svg%3E")}
+.icm-c-arrow{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")}
+.icm-c-chev{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")}
+.icm-c-down{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.icm-c-ext{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5'/%3E%3C/svg%3E")}
+.icm-c-check{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7'/%3E%3C/svg%3E")}
+.icm-c-star{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E")}
+.icm-c-info{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5h.01'/%3E%3C/svg%3E")}
+.icm-c-warn{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.5h.01'/%3E%3C/svg%3E")}
+.icm-c-book{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16M8 7h7'/%3E%3C/svg%3E")}
+.icm-c-link{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1'/%3E%3C/svg%3E")}
+.icm-c-plane{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 15.5l19-7-2.5-2-8 3-5-4.5-2 1 3 5.5-4 1.5-2-1-1 1z'/%3E%3C/svg%3E")}
+.icm-c-speaker{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h4l5-4v13l-5-4H4zM16.5 9a4 4 0 010 6M19 6.5a7.5 7.5 0 010 11'/%3E%3C/svg%3E")}
+.icm-c-expand{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
+.icm-c-close{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+.icm-c-box{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9'/%3E%3C/svg%3E")}
+.icm-c-clock{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.icm-w-user{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.5 20c.8-3.6 3.8-5.6 7.5-5.6s6.7 2 7.5 5.6'/%3E%3C/svg%3E")}
+.icm-w-users{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Ccircle cx='17' cy='9.5' r='2.4'/%3E%3Cpath d='M3 20c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 15.2c2.6-.3 5 1.2 5.6 4.3'/%3E%3C/svg%3E")}
+.icm-w-wheelchair{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='4.5' r='1.8'/%3E%3Cpath d='M10 7.5v6h5l2.5 5M10 10.5h4'/%3E%3Cpath d='M7.5 11.2a5.5 5.5 0 107.7 6.4'/%3E%3C/svg%3E")}
+.icm-w-backpack{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9a5 5 0 0110 0v11H7z'/%3E%3Cpath d='M10 4.5V4h4v.5M7 13h10M10 16h4'/%3E%3C/svg%3E")}
+.icm-w-moon{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z'/%3E%3Cpath d='M16 4.5v3M14.5 6h3'/%3E%3C/svg%3E")}
+.icm-w-car{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16.5V12l2-5h12l2 5v4.5M4 16.5h16M4 12h16'/%3E%3Ccircle cx='7.5' cy='16.5' r='1.8'/%3E%3Ccircle cx='16.5' cy='16.5' r='1.8'/%3E%3C/svg%3E")}
+.icm-w-taxi{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16.5V12l2-5h12l2 5v4.5H4zM4 12h16M10 4.5h4V7h-4z'/%3E%3Ccircle cx='7.5' cy='16.5' r='1.8'/%3E%3Ccircle cx='16.5' cy='16.5' r='1.8'/%3E%3C/svg%3E")}
+.icm-w-bus{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3.5' width='14' height='15' rx='2.5'/%3E%3Cpath d='M5 11h14M8 18.5V21M16 18.5V21'/%3E%3Ccircle cx='8.5' cy='15' r='1'/%3E%3Ccircle cx='15.5' cy='15' r='1'/%3E%3C/svg%3E")}
+.icm-w-bike{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='16' r='3.5'/%3E%3Ccircle cx='18' cy='16' r='3.5'/%3E%3Cpath d='M6 16l4-7h5l3 7M10 9l3 7M9 6h3'/%3E%3C/svg%3E")}
+.icm-w-luggage{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='7' width='14' height='13' rx='2'/%3E%3Cpath d='M9 7V4h6v3M9 11v5M15 11v5M8 20v1.5M16 20v1.5'/%3E%3C/svg%3E")}
+.icm-w-check{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.icm-w-ask{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01'/%3E%3C/svg%3E")}
+.icm-w-arrow{--icm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")}
+
 /* 共通の部品（data/design/sitekit.js）：サイト内検索・保存・役に立った／情報が違う・保存した一覧。色は各サイトの変数（--ac・--ink・--line など）に従う */
 .sk-bar{border-bottom:1px solid var(--line,#ddd);background:var(--card,#fff)}
 .sk-bar .in{max-width:1080px;margin:0 auto;padding:8px max(16px,4vw);display:flex;align-items:center;gap:12px}
@@ -789,3 +1111,21 @@ li.sc h4 a{min-width:44px}
 .fb button,.fb-r button,.sv-act button,.yn button,button.cp,.tabs button,.cq button{min-height:44px}
 .rf-mail a,li > a.ext{display:inline-block;padding-block:10px;margin-block:-10px}
 footer p,footer small,.fine{color:var(--sub,#5b6270)}
+
+/* share.css（scripts/presence.py） */
+/* このページを送る（data/design/share.js が中身を作る）。scripts/build_pages.py が hotel-total・antique の style.css に入れる（<site>-share.css） */
+.shr{max-width:1080px;margin:28px auto 8px;padding:0 max(16px,4vw)}
+.shr:empty{display:none}
+.shr-h{margin:0 0 8px;font-size:.9rem;color:var(--sub);font-weight:600}
+.shr-b{display:flex;flex-wrap:wrap;gap:8px}
+.shr-x{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--fline);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;text-decoration:none;cursor:pointer}
+.shr-x:hover,.shr-x:focus-visible{border-color:var(--ac);color:var(--ac)}
+.shr-app{background:var(--ac);border-color:var(--ac);color:var(--ac-ink)}
+.shr-app:hover,.shr-app:focus-visible{color:var(--ac-ink);filter:brightness(1.08)}
+.shr-dlg{border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:min(340px,92vw);text-align:center;background:var(--card);color:var(--ink)}
+.shr-dlg::backdrop{background:rgb(0 0 0/.45)}
+.shr-dlg svg{display:block;margin:0 auto 10px;max-width:100%;height:auto}
+.shr-dlg p{margin:.4em 0;font-size:.9rem}
+.shr-u{word-break:break-all;color:var(--sub);font-size:.8rem!important}
+@media print{.shr{display:none}}
+.shr-e{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:.9rem}
