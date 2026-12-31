@@ -1,7 +1,8 @@
 // scripts/antique_value.py が data/design/antique-value.js から写す（手で直さない）
 /* TOMOBAKO「値段と売り方を自分で調べる」（scripts/antique_value.py が ja/value/<品目>.html・en/value/<品目>.html に使う）。
    入れたことはこの端末の中で使うだけで、送らない・保存しない。鑑定はしない（答えから目安の3段を出し、理由を並べるだけ）。
-   数えるのは件数だけ：value_check_done/<low|mid|high>・price_helper_used/<言語>・sell_flow_step/<段>・listing_text_made/<品目>（signal.js）。 */
+   数えるのは件数だけ：value_check_done/<low|mid|high>・price_helper_used/<言語>・sell_flow_step/<段>・listing_text_made/<品目>・photo_search_open/<道具>・set_helper_used/<答え>（signal.js）。
+   品目ごとの違い（印刷のしるしの問い・箱の種類・出品文の言葉）は vl-data の prefill・L・warn に入っている（value.json から）。 */
 (() => {
   "use strict";
   const $ = i => document.getElementById(i);
@@ -47,7 +48,10 @@
       if (s === "print") print++; else if (s === "flat") flat++; else if (s === "plus") plus++; else if (s === "key") { key++; plus++; }
       if (s && s !== "unk") why.push([s, c.q, c.opts[v].t]);
     });
-    if (missing.length) return { missing };
+    // 1問も答えていないときだけ「あと何問」。分かる所だけ答えた人も先へ進めるよう、答えていない所は「まず確かめたいこと」に並べて目安を出す
+    // （2027-01 scripts/antique_ux.py の作り直し：受け継いだ人は分からない所が多く、全問そろうまで止まっていた）
+    if (missing.length && missing.length === C.checks.filter(c => c.affects).length) return { missing };
+    missing.forEach(id => { const c = C.checks.find(x => x.id === id); if (c) unk.push(c.q); });
     // 目安の決め方（ページの「理由」に、どの答えから出したかを並べる）
     // 印刷のしるしが1つでも → 値が付きにくい。平らに見えて手描きの特徴が無い → 同じ。
     // 大きな手がかり（共箱・識箱・辞典に出る作家）があり、手描きの特徴と合わせて2つ以上 → 専門家に見てもらう価値が高い。ほかは調べる価値あり
@@ -56,6 +60,10 @@
     else if (key && plus >= 2) t = "high";
     return { tier: t, why, unk, a };
   }
+  // 答えから「描き方・作り方」を決める（value.json の prefill：print のどれかに当たれば印刷、hand に当たり hand_not に当たらなければ手描き）
+  const P = C.prefill || {};
+  const hit = (a, xs) => (xs || []).some(([c, v]) => a[c] === v);
+  const method = a => hit(a, P.print) ? "print" : hit(a, P.hand) && !hit(a, P.hand_not) ? "hand" : "unk";
   function showResult() {
     const r = judge(), box = $("vl-res");
     box.hidden = false;
@@ -66,21 +74,23 @@
     }
     tier = r.tier;
     const cond = r.a.cond && T.cond_note[r.a.cond] ? `<p>${esc(T.cond_note[r.a.cond])}</p>` : "";
-    const ivory = r.a.jiku === "ivory" ? `<p class="vl-warn">${esc(document.getElementById("vl-ivory").textContent)}</p>` : "";
+    const warn = C.warn && r.a[C.warn.check] === C.warn.v ? `<p class="vl-warn">${esc($("vl-warn4").textContent)}</p>` : "";
     box.className = "vl-res vl-" + tier;
     box.innerHTML = `<p class="eyebrow">${esc(T.res_h)}</p><h3>${esc(T.tier[tier])}</h3>` +
       (r.why.length ? `<h4>${esc(T.why_h)}</h4><ul class="facts">${r.why.map(([s, q, a]) => `<li><b>${esc(T.sig[s])}</b>${CO}${esc(q)} → ${esc(a)}</li>`).join("")}</ul>` : "") +
       (r.unk.length ? `<h4>${esc(T.unk_h)}</h4><ul class="facts">${r.unk.map(q => `<li>${esc(q)}</li>`).join("")}</ul>` : "") +
-      cond + ivory +
+      cond + warn +
       `<h4>${esc(T.next_h)}</h4><ol>${T.next[tier].map(x => `<li>${esc(x)}</li>`).join("")}</ol>` +
+      quickSell(tier) +
       (tier === "low" ? `<p><a href="${esc(C.unsold)}">${esc(T.unsold)}</a></p>` : "") +
       `<p class="hint">${esc(T.not_judge)}</p>`;
     $("vl-tier").value = tier;
     // 2・4 に引き継ぐ
-    if (tier === "low") setChip("印刷", true), setChip("肉筆", false);
-    else if (r.a.dots === "no") setChip("肉筆", true), setChip("印刷", false);
-    if (r.a.box === "tomo") setChip("共箱", true);
-    prefillListing(r.a);
+    const me = method(r.a), kw = P.kw || {};
+    (kw.print || []).forEach(w => setChip(w, me === "print"));
+    (kw.hand || []).forEach(w => setChip(w, me === "hand"));
+    Object.keys(kw).filter(k => k.includes("_")).forEach(k => { const i = k.lastIndexOf("_"); if (r.a[k.slice(0, i)] === k.slice(i + 1)) kw[k].forEach(w => setChip(w, true)); });
+    prefillListing(r.a, me);
     { const hd = document.querySelector(".tb-head"); window.scrollTo({ top: box.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0) - 8 }); }
     sig("value_check_done", tier);
   }
@@ -158,6 +168,23 @@
   $("vl-calc").addEventListener("click", calc);
   $("vl-pclear").addEventListener("click", () => { $("vl-prices").value = ""; $("vl-pres").innerHTML = ""; band = null; $("vl-prices").focus(); });
 
+  // 結果の中にも「売り方の候補」を出す（値段を調べる前でも、売り方を選べるように）
+  function quickSell(ti) {
+    const rec = recList(ti, $("vl-price").value, $("vl-eff").value);
+    return `<div class="vl-quick"><h4>${esc(L === "ja" ? "向いている売り方" : "Ways to sell that fit")}</h4><ol>${rec.map(([k, w]) => `<li><b>${esc(C.ch[k])}</b>${CO}${esc(T.why[w])}</li>`).join("")}</ol>` +
+      `<p><button type="button" class="vl-go" data-go="2">${esc(L === "ja" ? "売れた値段を調べる" : "Look up sold prices")}</button> <button type="button" class="vl-go ghost" data-go="3">${esc(L === "ja" ? "売り方をくわしく見る" : "Compare ways to sell")}</button></p></div>`;
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("#vl-res .vl-go"); if (b) show(+b.dataset.go, true); });
+  function recList(ti, pr, ef) {
+    let rec;
+    if (ti === "low" || pr === "lt3") rec = [["flea", ti === "low" ? "low" : "flea"], ["auction", "auction"]];
+    else if (ti === "high" || pr === "ge30") rec = [["quotes", "quotes"], ["consign", "consign"], ["auction", "auction"]];
+    else if (pr === "lt30") rec = [["auction", "auction"], ["flea", "flea"]];
+    else rec = [["auction", "auction"], ["quotes", "quotes"]];
+    if (ef === "easy" && rec[0][0] !== "quotes") rec = [["quotes", "quotes"], ...rec.filter(x => x[0] !== "quotes")];
+    return rec.slice(0, 3);
+  }
+
   // ---------- 3. 売り方 ----------
   function recommend() {
     const ti = $("vl-tier").value, pr = $("vl-price").value, ef = $("vl-eff").value;
@@ -174,19 +201,34 @@
   }
   ["vl-tier", "vl-price", "vl-eff"].forEach(i => $(i).addEventListener("change", () => { recommend(); sig("sell_flow_step", "sell-" + $("vl-tier").value + "-" + $("vl-price").value); }));
 
+  // 単品かセットか（3つの答えから。理由の文は品目ごと：value.json の sets）
+  function setHelp() {
+    const SC = C.sets, n = val("vs-n"), b = val("vs-b"), x = val("vs-x"), box = $("vs-res");
+    if (!n || !b || !x) { box.innerHTML = `<p class="vl-need">${esc(SC.need)}</p>`; return; }
+    const lowish = tier === "low" || $("vl-price").value === "lt3";
+    const v = x === "yes" ? "split" : n === "set" ? "keep_set" : n === "few" ? "few" : lowish ? "lot" : "single";
+    const why = [v === "split" ? "split" : null, b === "both" ? "keep_box" : b === "part" ? "partial_box" : null,
+      v !== "split" ? v : (n === "set" ? "keep_set" : n === "few" ? "few" : null)].filter(Boolean);
+    box.innerHTML = `<div class="res"><p class="eyebrow">${esc(SC.h)}</p><h4>${esc(SC.v[v])}</h4><ul class="facts">${[...new Set(why)].map(k => `<li>${esc(SC.rec[k])}</li>`).join("")}</ul></div>`;
+    sig("set_helper_used", v);
+  }
+  if (C.sets && $("vs-go")) $("vs-go").addEventListener("click", setHelp);
+
   // ---------- 4. 出品文 ----------
   const setRadio = (name, v) => { const r = document.querySelector(`input[name="${name}"][value="${v}"]`); if (r) r.checked = true; };
-  function prefillListing(a) {
+  function prefillListing(a, me) {
     const n = (nameIn ? nameIn.value : "").trim();
     if (n && !$("vl-lname").value) $("vl-lname").value = n;
-    setRadio("vl-me", a.dots === "yes" || a.label === "yes" ? "print" : (a.dots === "no" && a.light !== "no") ? "hand" : "unk");
-    if (["tomo", "shiki", "awase", "nobox"].includes(a.box)) setRadio("vl-bx", a.box);
-    const want = { edge: ["シミ"], around: ["シミ", "表装の傷み"], center: ["シミ", "破れ"] }[a.cond] || [];
+    setRadio("vl-me", me);
+    if (P.box && LC.boxes[a[P.box]]) setRadio("vl-bx", a[P.box]);
+    const want = (P.cond || {})[a.cond] || [];
     document.querySelectorAll('input[name="vl-cd"]').forEach(c => { if (want.includes(c.value)) c.checked = true; });
-    $("vl-ivory").hidden = a.jiku !== "ivory";
+    if (C.warn && $("vl-warn4")) $("vl-warn4").hidden = a[C.warn.check] !== C.warn.v;
     listing();
   }
+  const LC = C.L;
   document.querySelectorAll("[data-subj]").forEach(b => b.addEventListener("click", () => { $("vl-subj").value = b.dataset.subj; listing(); }));
+  document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { $("vl-kind").value = b.dataset.kind; listing(); }));
   const len = s => [...s].length;
   function fit(parts, max) {   // [語, 優先度]（小さいほど残す）。上限を超えたら優先度の低い語から外す
     let keep = parts.filter(x => x[0]).map((x, i) => ({ w: x[0], pr: x[1], i }));
@@ -203,30 +245,40 @@
   let madeOnce = false;
   function listing() {
     const name = $("vl-lname").value.trim().slice(0, 40), subj = $("vl-subj").value.trim().slice(0, 30);
+    const kind = LC.kind || ($("vl-kind") ? $("vl-kind").value.trim().slice(0, 12) : "") || LC.kind_def;
     const gr = val("vl-gr"), me = val("vl-me") || "unk", bx = val("vl-bx");
     const cds = [...document.querySelectorAll('input[name="vl-cd"]:checked')].map(c => c.value);
-    const boxW = { tomo: "共箱", shiki: "識箱", awase: "合箱", nobox: "" }[bx] || "";
-    const meW = me === "hand" ? "肉筆" : me === "print" ? "印刷 複製" : "";
-    const parts = [[name || "作者不明", 0], [subj, 1], [meW, me === "print" ? 0 : 2], [gr, 3], ["掛軸", 0], [boxW, 1], [cds.length ? cds[0] + "あり" : "", 4]];
+    const boxW = (LC.boxes[bx] || [""])[0], meW = (LC.methods[me] || [""])[0];
+    const parts = [[name || "作者不明", 0], [subj, 1], [meW, me === "print" ? 0 : 2], [gr, 3], [kind, 0], [boxW, 1], [cds.length ? cds[0] + "あり" : "", 4]];
     const [ty, dy] = fit(parts, C.tmax.yahoo), [tm, dm] = fit(parts, C.tmax.mercari);
     $("vl-ty").textContent = ty; $("vl-tm").textContent = tm;
     const cnt = (t, d, max) => T.cnt.replace("{n}", len(t)).replace("{max}", max) + (d.length ? T.drop.replace("{x}", d.join("、")) : "");
     $("vl-cy").textContent = cnt(ty, dy, C.tmax.yahoo); $("vl-cm").textContent = cnt(tm, dm, C.tmax.mercari);
-    const s = [num("vl-sz0"), num("vl-sz1"), num("vl-sz2"), num("vl-sz3")];
+    const sz = LC.sizes.map((l, i) => [l, num("vl-sz" + i)]).filter(x => x[1]);
     const D = [];
-    D.push(name ? `落款・箱書きに「${name}」とある掛軸です。真贋は確認していません。` : "作者の分からない掛軸です。");
-    if (subj) D.push(`題材：${subj}`);
-    if (gr) D.push(`本紙：${gr}`);
-    D.push(me === "hand" ? "描き方：肉筆と見られます（ルーペで網点は見えませんでした）。" : me === "print" ? "描き方：印刷（複製）です。" : "描き方：肉筆か印刷かは確かめていません。");
-    if (s[0] || s[1]) D.push(`大きさ（本紙）：縦${s[0] || "—"}×横${s[1] || "—"}cm`);
-    if (s[2] || s[3]) D.push(`大きさ（全体）：縦${s[2] || "—"}×横${s[3] || "—"}cm`);
-    D.push(`箱：${{ tomo: "共箱（作者の箱書き）", shiki: "識箱（作者以外の箱書き）", awase: "合箱（作品と関係のない箱）", nobox: "なし" }[bx] || "（写真でご確認ください）"}`);
+    D.push((name ? LC.intro_named.replace("{n}", name) : LC.intro_unknown).replace("{k}", kind));
+    if (subj && LC.subj_d) D.push(`${LC.subj_d}：${subj}`);
+    if (gr && LC.ground_d) D.push(`${LC.ground_d}：${gr}`);
+    if ((LC.methods[me] || [])[1]) D.push(LC.methods[me][1]);
+    if (sz.length) D.push(`大きさ：${sz.map(([l, v]) => `${l} ${v}cm`).join("、")}`);
+    D.push(`箱：${(LC.boxes[bx] || [])[1] || "（写真でご確認ください）"}`);
     D.push(`状態：${cds.length ? cds.join("、") + "があります（写真でご確認ください）" : "目立つ傷みは見当たりません"}`);
     D.push("", "古い品のため、写真に写らない小さな傷や汚れがある場合があります。写真をよくご確認のうえご検討ください。");
     $("vl-ds").textContent = D.join("\n");
     if (cur === 4 && !madeOnce && (name || subj || gr || bx)) { madeOnce = true; sig("listing_text_made", C.item); }
   }
   document.querySelectorAll(".vl-lform input").forEach(i => i.addEventListener(i.type === "text" ? "input" : "change", listing));
+
+  document.querySelectorAll(".vl-lens").forEach(a => a.addEventListener("click", () => sig("photo_search_open", a.dataset.tool)));
+
+  // 品目のページから来たとき（?from=品目）：検索の言葉と「戻る」をその品目に
+  const from = new URLSearchParams(location.search).get("from");
+  if (from && C.froms && C.froms[from]) {
+    const f = C.froms[from]; C.q = f.q;
+    if ($("vl-back")) { $("vl-back").href = f.h; $("vl-back").textContent = f.n; }
+    kwIn.value = f.q;
+    if (f.s && $("vl-subj")) $("vl-subj").value = f.s;
+  }
 
   // 共有されたリンクの #vl-s2 などで開いたとき、その段から
   const h = (location.hash.match(/^#vl-s([1-4])$/) || [])[1];

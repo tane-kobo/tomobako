@@ -45,29 +45,29 @@ const GLOSSARY = [
   { p: "日焼け", jp: "日焼け", en: "Sun fading / yellowing", m: "Common on books, boxes and fabric.", lvl: "note", sec: "Condition" },
   { p: "黄ばみ", jp: "黄ばみ", en: "Yellowing", m: "Common on white plastic and fabric.", lvl: "note", sec: "Condition" },
   { p: "色褪せ|色あせ", jp: "色褪せ", en: "Color fading", m: "The colour has faded from light or age. Compare the photos with the colour of a new one.", lvl: "note", sec: "Condition" },
-  { p: "毛玉", jp: "毛玉", en: "Pilling", m: "Small fabric balls on clothes.", lvl: "note", sec: "Condition" },
-  { p: "スレ(?!ンダー|ッド)|擦れ", jp: "スレ", en: "Scuffs / rubbing", m: "Light rubbing marks on edges, corners or surfaces, usually from handling. Common on boxes, bags and shoes.", lvl: "note", sec: "Condition" },
+  { p: "虫食い|虫喰い", jp: "虫食い", en: "Insect damage", m: "Small holes or tracks made by insects. Common on old kimono, scrolls, books and unlacquered wood; ask for a close-up photo.", lvl: "note", sec: "Condition" },
+  { p: "スレ(?!ンダー|ッド)|擦れ", jp: "スレ", en: "Scuffs / rubbing", m: "Light rubbing marks on edges, corners or surfaces, usually from handling. Common on box corners, lacquer rims and the feet of ceramics.", lvl: "note", sec: "Condition" },
   { p: "欠品(あり)?", jp: "欠品", en: "Missing parts", m: "Something that should come with it is missing. Find out what.", lvl: "warn", sec: "Condition" },
   { p: "本体のみ", jp: "本体のみ", en: "Main unit only", m: "No box, cables, manual or other accessories.", lvl: "warn", sec: "Contents" },
   { p: "箱(なし|無し)", jp: "箱なし", en: "No box", m: "Sold without the original box. Matters for collectors and resale value, and the item may be packed less securely.", lvl: "note", sec: "Contents" },
   { p: "箱(あり|有り|付き)", jp: "箱あり", en: "With box", m: "The original box is included. Check the photos for the box's condition; it is often worn even when the item is fine.", lvl: "ok", sec: "Contents" },
   { p: "付属品(完備|全て|すべて)", jp: "付属品完備", en: "All accessories included", m: "Everything that originally came with it is included. Compare with the maker's list of contents if completeness matters to you.", lvl: "ok", sec: "Contents" },
   { p: "説明書(なし|無し)", jp: "説明書なし", en: "No manual", m: "The paper manual is missing. Manuals are often available on the maker's website, usually in Japanese.", lvl: "note", sec: "Contents" },
-  { p: "未開封", jp: "未開封", en: "Unopened / sealed", m: "Never opened. For cards and games, check that the shrink wrap is shown.", lvl: "ok", sec: "Contents" },
+  { p: "未開封", jp: "未開封", en: "Unopened / sealed", m: "Never opened. For boxed pieces such as sake sets or tin toys, check the photos show the box still sealed or wrapped.", lvl: "ok", sec: "Contents" },
   { p: "開封済み?", jp: "開封済み", en: "Opened", m: "The package has been opened, even if the item is unused. For sealed collectibles this lowers the value.", lvl: "note", sec: "Contents" },
   { p: "シュリンク(付き|あり|有り)", jp: "シュリンク付き", en: "Shrink-wrapped", m: "Factory shrink wrap still on.", lvl: "ok", sec: "Contents" },
-  { p: "試着のみ", jp: "試着のみ", en: "Only tried on", m: "Clothes tried on but not worn out.", lvl: "note", sec: "Contents" },
+  { p: "しつけ(糸)?付き", jp: "しつけ付き", en: "Basting threads still in", m: "A kimono that still has its tacking threads, which usually means it has never been worn.", lvl: "note", sec: "Contents" },
   { p: "数回(使用|着用)", jp: "数回使用", en: "Used a few times", m: "Used only a few times. Still a used item; check the photos for marks.", lvl: "note", sec: "Contents" },
   { p: "自宅保管", jp: "自宅保管", en: "Stored at home", m: "Kept at home, not in controlled storage. Small marks or smells are possible.", lvl: "note", sec: "Contents" },
   { p: "素人保管", jp: "素人保管", en: "Stored by an amateur", m: "The seller warns that storage was not careful. Do not expect mint condition.", lvl: "warn", sec: "Contents" },
   { p: "喫煙者", jp: "喫煙者", en: "Smoker", m: "Usually '喫煙者なし' (no smokers at home). If the listing does not say, smell is possible.", lvl: "note", sec: "Contents" },
   { p: "(?<!カー)ペット(?!ボトル)", jp: "ペット", en: "Pets", m: "Usually 'ペットなし' (no pets at home).", lvl: "note", sec: "Contents" },
   { p: "正規品|本物", jp: "正規品", en: "Genuine (seller's claim)", m: "A claim by the seller. Look for receipts, serial numbers or the shop where it was bought.", lvl: "note", sec: "Contents" },
-  { p: "鑑定(済み|品)", jp: "鑑定済み", en: "Authenticated / graded", m: "Check who authenticated it (for cards, the grading company and grade).", lvl: "note", sec: "Contents" },
+  { p: "鑑定(済み|品)", jp: "鑑定済み", en: "Authenticated / graded", m: "Check who authenticated it and whether a certificate or box inscription is shown. A seller's own word is not an appraisal.", lvl: "note", sec: "Contents" },
   { p: "国内正規品", jp: "国内正規品", en: "Official Japan-market product", m: "Bought through the official channel in Japan.", lvl: "ok", sec: "Contents" },
   { p: "並行輸入品?", jp: "並行輸入品", en: "Parallel import", m: "Imported outside the official channel. Warranty and packaging may differ.", lvl: "note", sec: "Contents" },
   // --- Listing rules and status ---
-  { p: "[^\\s、。【】]{1,12}様専用|【専用】|専用(出品|ページ)", jp: "〇〇様専用", en: "Reserved for a specific buyer", m: "The item is held for one person. Do not buy it; it will be canceled. (Note: 専用 after a product name, like iPhone専用, just means \"made for\".)", lvl: "warn", px: "block", sec: "Listing rules" },
+  { p: "[^\\s、。【】]{1,12}様専用|【専用】|専用(出品|ページ)", jp: "〇〇様専用", en: "Reserved for a specific buyer", m: "The item is held for one person. Do not buy it; it will be canceled. (Note: 専用 after a product name, like 茶道具専用, just means \"made for\".)", lvl: "warn", px: "block", sec: "Listing rules" },
   { p: "即購入(禁止|NG|不可|ご遠慮)", jp: "即購入禁止", en: "Do not buy without commenting first", m: "The seller wants a comment before you buy. Buying straight away can get the order canceled. Through a proxy, this is hard to do.", lvl: "warn", px: "block", sec: "Listing rules" },
   { p: "即購入(可|OK|歓迎|大歓迎)", jp: "即購入可", en: "You can buy straight away", m: "No need to comment first. Good for buying through a proxy.", lvl: "ok", sec: "Listing rules" },
   { p: "プロフ(ィール)?(必読|をお読み)", jp: "プロフ必読", en: "Read the seller's profile first", m: "The seller has rules in their profile (for example, comment first, no overseas buyers). Read it before buying.", lvl: "warn", sec: "Listing rules" },
@@ -91,7 +91,7 @@ const GLOSSARY = [
   { p: "非売品", jp: "非売品", en: "Not for sale (promotional item)", m: "Given away at events or campaigns, not sold in shops.", lvl: "note", sec: "Item types" },
   { p: "当選品", jp: "当選品", en: "Prize from a lottery or campaign", m: "Won in a lottery or campaign, not bought in a shop. Usually not available in stores.", lvl: "note", sec: "Item types" },
   { p: "再販", jp: "再販", en: "Re-release", m: "Not the original release.", lvl: "note", sec: "Item types" },
-  { p: "初版", jp: "初版", en: "First printing / first edition", m: "From the first printing (books, manga) or the first release. Collectors pay more for it; check the colophon (奥付) photo for the printing number.", lvl: "note", sec: "Item types" },
+  { p: "初版", jp: "初版", en: "First printing / first edition", m: "From the first printing (books, prints) or the first release. Collectors pay more for it; check the colophon (奥付) photo for the printing number.", lvl: "note", sec: "Item types" },
   // --- Shipping ---
   { p: "送料込み?", jp: "送料込み", en: "Shipping included", m: "Domestic shipping inside Japan is included in the price. International shipping is not.", lvl: "ok", sec: "Shipping" },
   { p: "着払い", jp: "着払い", en: "Buyer pays shipping on arrival", m: "Domestic shipping is paid when it arrives. With a proxy, the proxy pays it and charges you.", lvl: "warn", sec: "Shipping" },
@@ -106,12 +106,11 @@ const GLOSSARY = [
   { p: "新規(の方|様)?(お断り|入札不可|は?削除)", jp: "新規お断り", en: "No bidders with new accounts", m: "The seller may cancel bids from accounts with little or no feedback. Proxy services bid from their own established accounts, so this rarely affects you, but the seller decides.", lvl: "note", sec: "Auctions" },
   { p: "評価(の)?(悪い|低い)方", jp: "評価の悪い方お断り", en: "No bidders with bad feedback", m: "The seller may cancel bids from accounts with negative feedback. Proxy accounts are normally fine, but the seller decides.", lvl: "note", sec: "Auctions" },
   { p: "1円(スタート|開始)", jp: "1円スタート", en: "Starts at 1 yen", m: "The final price is set by bidding.", lvl: "note", sec: "Auctions" },
-  // --- Clothes ---
-  { p: "着丈", jp: "着丈", en: "Body length", m: "The length of the garment from the highest point of the shoulder to the hem.", lvl: "note", sec: "Clothes" },
-  { p: "身幅", jp: "身幅", en: "Chest width (laid flat)", m: "Measured flat across; double it for the circumference.", lvl: "note", sec: "Clothes" },
-  { p: "肩幅", jp: "肩幅", en: "Shoulder width", m: "Shoulder width, measured seam to seam across the back.", lvl: "note", sec: "Clothes" },
-  { p: "袖丈", jp: "袖丈", en: "Sleeve length", m: "Sleeve length. Japanese listings usually measure from the shoulder seam to the cuff.", lvl: "note", sec: "Clothes" },
-  { p: "フリーサイズ", jp: "フリーサイズ", en: "One size", m: "Japanese one-size often fits smaller than Western sizes.", lvl: "note", sec: "Clothes" }
+  // --- Kimono sizes ---
+  { p: "身丈", jp: "身丈", en: "Kimono length", m: "Kimono length from the top of the shoulder to the hem; much longer than the wearer's height to the hem, because the extra is folded at the waist.", lvl: "note", sec: "Kimono sizes" },
+  { p: "裄丈?", jp: "裄", en: "Yuki (centre back to sleeve end)", m: "From the centre back seam over the shoulder to the end of the sleeve. The main size for fitting a kimono.", lvl: "note", sec: "Kimono sizes" },
+  { p: "前幅|後幅", jp: "前幅・後幅", en: "Front / back panel width", m: "Width of the front and back body panels at the hem; together they say how wide the kimono wraps.", lvl: "note", sec: "Kimono sizes" },
+  { p: "袖丈", jp: "袖丈", en: "Sleeve length", m: "On a kimono, the height of the hanging sleeve from top to bottom (long on furisode, short on everyday kimono).", lvl: "note", sec: "Kimono sizes" }
 ];
 
 // Words to add to a Japanese search. en: what you want. jp: what to type.
@@ -133,8 +132,8 @@ const SEARCH = [
 ];
 // Sold (completed) listings, to check what an item really sells for.
 const SOLD = [
-  { id: "mercari-sold", name: "Mercari Japan — sold items", url: "https://jp.mercari.com/search?keyword={q}&status=sold_out" },
-  { id: "yahooauc-sold", name: "Yahoo! Auctions — past results", url: "https://auctions.yahoo.co.jp/closedsearch/closedsearch?p={q}" }
+  { id: "mercari-sold", name: "Mercari Japan: sold items", url: "https://jp.mercari.com/search?keyword={q}&status=sold_out" },
+  { id: "yahooauc-sold", name: "Yahoo! Auctions: past results", url: "https://auctions.yahoo.co.jp/closedsearch/closedsearch?p={q}" }
 ];
 const PROXIES = [
   { id: "buyee", name: "Buyee", url: "https://buyee.jp/", fees: "https://buyee.jp/helpcenter/guide/fees?lang=en" },
@@ -146,9 +145,9 @@ const PROXIES = [
 // Proxy services' own search pages for a Japanese keyword ({q}). Only URL patterns confirmed in search-engine results (checked 2026-12-30):
 // buyee.jp/mercari/search?keyword=, buyee.jp/item/search/query/<keyword> (Yahoo! Auctions), zenmarket.jp/en/yahoo.aspx?q=
 const PROXY_SEARCH = [
-  { id: "buyee-mercari", name: "Buyee — Mercari", url: "https://buyee.jp/mercari/search?keyword={q}" },
-  { id: "buyee-yahoo", name: "Buyee — Yahoo! Auctions", url: "https://buyee.jp/item/search/query/{q}" },
-  { id: "zenmarket-yahoo", name: "ZenMarket — Yahoo! Auctions", url: "https://zenmarket.jp/en/yahoo.aspx?q={q}" }
+  { id: "buyee-mercari", name: "Mercari via Buyee", url: "https://buyee.jp/mercari/search?keyword={q}" },
+  { id: "buyee-yahoo", name: "Yahoo! Auctions via Buyee", url: "https://buyee.jp/item/search/query/{q}" },
+  { id: "zenmarket-yahoo", name: "Yahoo! Auctions via ZenMarket", url: "https://zenmarket.jp/en/yahoo.aspx?q={q}" }
 ];
 // Affiliate IDs (empty = plain links). When set, links are marked "Ad".
 const AFFILIATE = {};

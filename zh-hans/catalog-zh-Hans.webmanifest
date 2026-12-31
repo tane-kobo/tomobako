@@ -1,0 +1,22 @@
+{
+ "name": "我家的古董目录 | TOMOBAKO",
+ "short_name": "目录",
+ "lang": "zh-Hans",
+ "start_url": "catalog.html",
+ "scope": "catalog",
+ "display": "standalone",
+ "background_color": "#f6f2ea",
+ "theme_color": "#f6f2ea",
+ "icons": [
+  {
+   "src": "../catalog-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../catalog-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
