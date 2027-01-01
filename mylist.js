@@ -16,6 +16,11 @@ const ML_ADD_T = {"ja": {"add": "目録に入れる", "again": "目録に入っ�
     const nameEl = $("ph-itemname"), v = i => ($(i) && $(i).value || "").trim();
     return { add: nameEl && nameEl.dataset.id || "", name: nameEl && nameEl.dataset.id ? nameEl.textContent.trim() : "", marks: v("ph-chars"), h: v("ph-h"), w: v("ph-w"), notes: v("ph-note") };
   }
+  // 「次にすること」の「家族と相談する一覧に入れる」も、品目を入れた状態で目録を開く（2027-01-01 利用確認の観察：空の入力から始まっていた）
+  document.querySelectorAll("a[data-cat-add]").forEach(a => a.addEventListener("click", () => {
+    a.href = a.getAttribute("href").split("#")[0] + "#" + new URLSearchParams({ add: a.dataset.catAdd }).toString();
+    if (typeof signal === "function") signal("catalog_from", "item-next");
+  }));
   document.querySelectorAll("[data-ml-add]").forEach(box => {
     const kind = box.dataset.mlAdd, id = box.dataset.id || "";
     const href = (box.dataset.href || "mylist.html").replace(/mylist\.html$/, "catalog.html");

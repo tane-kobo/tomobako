@@ -196,6 +196,7 @@
     $("cat-ed").hidden = true;
     if (focus) $("tab-" + k).focus();
     draw();
+    if (k === "bk" && RS && RS.panelShown) RS.panelShown();   // 共有している家族の人数などを新しくする
   }
   document.querySelector(".cat-tabs").addEventListener("click", e => { const b = e.target.closest("[role=tab]"); if (b) show(b.id.slice(4)); });
   document.querySelector(".cat-tabs").addEventListener("keydown", e => {
@@ -626,7 +627,7 @@
     S.items = []; S.watch = []; S.bk = { at: 0, adds: 0, dirty: false };
     persistLS();
     await phClear().catch(() => {});
-    if (RS) RS.changed();
+    if (RS) await RS.deviceCleared();   // アカウントには残す：この端末だけログアウトする（しないと次の同期で戻ってくる）
     msg(T.cleared, "cat-bkmsg"); draw();
   });
 
@@ -698,7 +699,9 @@
     $("cat-first").hidden = false;
     if (ios && !standalone) $("cat-first").insertAdjacentHTML("beforeend", `<p>${esc(T.ios)}</p>`);
   }
-  $("cat-first-ok").addEventListener("click", () => { S.seen = true; persistLS(); $("cat-first").hidden = true; });
+  $("cat-first-ok").addEventListener("click", () => { S.seen = true; persistLS(); $("cat-first").hidden = true; if (wantAcct) toAcct(); });
+  let wantAcct = false;
+  const toAcct = () => { const b = document.querySelector("#cat-syncui [data-rs=create]") || $("cat-acct"); if (b) b.scrollIntoView({ block: "center" }); };
 
   // ---------- 前の「持っている品の記録」（tb_family）から取り込む（まだの品だけ。元の一覧は消さない） ----------
   // 古い「持っている品の記録」（tb_family・その控えの JSON／CSV）を目録の形にする。同じ記録は一度だけ（S.migrated の印）
@@ -774,9 +777,11 @@
     getState: () => S, setState: s => { S = s; persistLS(); draw(); },
     photoGet: id => phGet(id), photoPut: rec => phPut(rec).then(() => forget(rec.id)), photoIds: () => S.items.flatMap(x => (x.ph || []).map(p => p.id)),
     makeThumb: async bl => { const im = await decode(bl); const t = await shrink(im, 320, 0.72); if (im.close) im.close(); return t; },
+    reveal: () => { wantAcct = true; show("bk"); setTimeout(toAcct, 400); },   // 家族のリンクを開いたがアカウントが無い：作る・開くのボタンを見せる
     contrib: !!C.sync.contrib, contribEl: $("f-contrib"), current: () => E ? Object.assign({}, readForm()) : null,
     catName: id => catName(id), bandName: (cat, b) => { const c = CAT[cat]; const x = c && (c.b || []).find(y => y.id === b); return x ? x.g : ""; }
   }) : null;
+  if (RS) $("cat-sst").addEventListener("click", () => { show("bk"); const a = $("cat-acct"); if (a) a.scrollIntoView({ block: "start" }); });
   window.TBCatalog = { state: () => S, merge, exportFile, bandOf, sum: () => sum(active()), reload: () => { S = load(); draw(); } };   // 試験（tools/qa_scenarios.js）と同期の層が使う
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {

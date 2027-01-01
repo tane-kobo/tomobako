@@ -820,6 +820,11 @@ body.tbc.tb .cat-top10 button.linkb.cat-open{display:block;width:100%;font-size:
 @media(max-width:430px){.cat-tabs{display:grid;grid-template-columns:repeat(3,1fr)}body.tbc.tb .cat-tabs button[role=tab]{padding:0 4px;text-align:center;justify-content:center}}
 .cat-msg{transition:opacity .6s}.cat-msg.fade{opacity:0}
 @media(prefers-reduced-motion:reduce){.cat-msg{transition:none}}
+/* アカウントの同期の状態（一覧の上。押すと「控え」のアカウントの欄へ） */
+body.tbc.tb button.linkb.cat-sst{min-height:44px;font-size:14.5px}
+body.tbc.tb button.linkb.cat-sst[data-state=err],body.tbc.tb button.linkb.cat-sst[data-state=offline],body.tbc.tb button.linkb.cat-sst[data-state=pending],body.tbc.tb button.linkb.cat-sst[data-state=relogin]{color:#8a3b12;font-weight:600}
+body.tbc.tb .rs-info{margin:12px 0}body.tbc.tb .rs-info summary{min-height:44px;cursor:pointer;font-weight:600;padding:10px 0}
+body.tbc.tb .rs-info li{margin:0 0 8px}body.tbc.tb .rs-mem{list-style:none;padding:0}body.tbc.tb .rs-mem li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 
 /* 骨董市・展覧会（ja/events.html・en/events.html）と品目のページの「この品に関わる催し」（scripts/antique_events.py） */
 .tb-evf{display:grid;gap:10px;margin:8px 0 18px}
@@ -1035,7 +1040,7 @@ table.xt a.mchars{display:inline-flex;align-items:center;min-width:44px;min-heig
 .dp-kinds .kqs[hidden]{display:none}
 .dp-kinds .kq .ql{margin:10px 0 6px;font-weight:600}
 .dp-kinds .opts{display:flex;flex-wrap:wrap;gap:8px}
-.tb .dp-kinds button.opt{margin:0;letter-spacing:0;font:inherit;font-size:15.5px;line-height:1.35;min-height:44px;padding:8px 12px;text-align:left;border:1px solid var(--line2);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
+.tb .dp-kinds button.opt{margin:0;letter-spacing:0;font:inherit;font-size:15.5px;line-height:1.35;min-height:44px;min-width:44px;padding:8px 12px;text-align:left;border:1px solid var(--line2);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
 .tb .dp-kinds button.opt:hover{border-color:var(--ink)}
 .tb .dp-kinds button.opt[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .dp-kinds .opt:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
@@ -1211,6 +1216,7 @@ table.xt a.mchars{display:inline-flex;align-items:center;min-width:44px;min-heig
 .tb .pp-src a{display:inline-block;padding:12px 0;margin-right:12px}
 .tb .pp-for{font-weight:700;font-size:18px;margin:4px 0}
 .tb .pp-link{margin:10px 0}
+.tb .pp-link a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:520px){.tb ol.pp>li{padding-left:16px;padding-top:54px}.tb ol.pp>li:before{top:12px}}
 @media print{.tb ol.pp>li{break-inside:avoid;opacity:1}.tb .pp-d{border:0}}
 

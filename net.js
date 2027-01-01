@@ -1,7 +1,7 @@
 // scripts/antique_tools.py が data/design/antique-net.js から写す（手で直さない）
 /* TOMOBAKO「手取りの計算」（scripts/antique_tools.py が ja/net.html・en/net.html に使う）。
    入れた数字はこの端末の中で計算するだけ。共有のリンクに入れるのは数字（値段・箱の大きさ・送料）と品目の名前の鍵だけ。
-   数えるのは件数だけ：calc_done/<言語>（入力が落ち着いたとき）・calc_share・calc_print（signal.js）。 */
+   数えるのは件数だけ：calc_done/<言語>（入力が落ち着いたとき。2秒たつ前に送る・印刷を押したときも。2027-01-01 利用確認で、すぐ送ると数えられていなかった）・calc_share・calc_print（signal.js）。 */
 (() => {
   "use strict";
   const $ = i => document.getElementById(i);
@@ -114,12 +114,12 @@
     const done = () => { b.textContent = T.copied; setTimeout(() => { b.textContent = o; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(last).then(done, () => { prompt("", last); });
     else prompt("", last);
-    if (typeof signal === "function") signal("calc_share", L);
+    if (typeof signal === "function") { signal("calc_done", L); signal("calc_share", L); }
   });
   if (navigator.share) {
     $("nt-share").hidden = false;
-    $("nt-share").addEventListener("click", () => { navigator.share({ title: document.title, url: last }).catch(() => {}); if (typeof signal === "function") signal("calc_share", L); });
+    $("nt-share").addEventListener("click", () => { navigator.share({ title: document.title, url: last }).catch(() => {}); if (typeof signal === "function") { signal("calc_done", L); signal("calc_share", L); } });
   }
-  $("nt-print").addEventListener("click", () => { if (typeof signal === "function") signal("calc_print", L); window.print(); });
+  $("nt-print").addEventListener("click", () => { if (typeof signal === "function") { signal("calc_done", L); signal("calc_print", L); } window.print(); });
   run();
 })();
