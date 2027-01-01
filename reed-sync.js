@@ -92,6 +92,7 @@
       relogin: "ログインの期限が切れました。「作ったアカウントで開く」を押すと、未同期の変更もアカウントに保存します。",
       local_only: "いまは、この端末の中だけに保存しています（アカウントは未作成）",
       retry: "今すぐ同期する",
+      fam_scope: "招いた家族は、この目録のすべて（品・写真・置き場所・メモ）を見て、直したり消したりできます。",
       conflict: "{n}件の品で、ほかの端末（家族）と同じ項目を同時に直していました。後から直した方を残しました：{names}",
       fam_count: "この目録を共有している家族：{n}人（上限 {max}人）", fam_none: "まだだれとも共有していません。",
       fam_row: "{d} に加わった家族（番号 {id}）", fam_remove: "共有をやめる",
@@ -125,6 +126,7 @@
       relogin: "Your sign-in has expired. Tap \"Open my account\" and unsynced changes will be saved to your account.",
       local_only: "Saved on this device only for now (no account)",
       retry: "Sync now",
+      fam_scope: "Invited family can see, edit and delete everything in this catalogue, including photos, locations and notes.",
       conflict: "{n} piece(s) had the same field changed at the same time on another device (family). The later change was kept: {names}",
       fam_count: "Family members sharing this catalogue: {n} (limit {max})", fam_none: "Not shared with anyone yet.",
       fam_row: "Family member who joined on {d} (no. {id})", fam_remove: "Stop sharing",
@@ -158,6 +160,7 @@
       relogin: "登入已過期。按「開啟已建立的帳戶」後，尚未同步的變更也會保存到帳戶。",
       local_only: "目前只保存在這台裝置（尚未建立帳戶）",
       retry: "立即同步",
+      fam_scope: "受邀的家人可以查看、修改、刪除這份目錄的所有內容，包括照片・存放位置・備註。",
       conflict: "有 {n} 件物品，在其他裝置（家人）同時修改了相同的項目。已保留較晚的修改：{names}",
       fam_count: "共用這份目錄的家人：{n} 人（上限 {max} 人）", fam_none: "尚未與任何人共用。",
       fam_row: "{d} 加入的家人（編號 {id}）", fam_remove: "停止共用",
@@ -191,6 +194,7 @@
       relogin: "登录已过期。按“开启已建立的账户”后，尚未同步的变更也会保存到账户。",
       local_only: "目前只保存在这台设备（尚未建立账户）",
       retry: "立即同步",
+      fam_scope: "受邀的家人可以查看、修改、删除这份目录的所有内容，包括照片・存放位置・备注。",
       conflict: "有 {n} 件物品，在其他设备（家人）同时修改了相同的项目。已保留较晚的修改：{names}",
       fam_count: "共用这份目录的家人：{n} 人（上限 {max} 人）", fam_none: "尚未与任何人共用。",
       fam_row: "{d} 加入的家人（编号 {id}）", fam_remove: "停止共用",
@@ -604,6 +608,7 @@
         prevN = ms.length;
         fam = `<p class="hint">${esc(t.fam_note)}</p><p id="rs-famn">${esc(ms.length ? fill(t.fam_count, { n: ms.length, max }) : t.fam_none)}</p>` +
           (ms.length ? `<ul class="rs-mem">` + ms.map(m => `<li><span>${esc(fill(t.fam_row, { d: new Date(m.created * 1000).toLocaleDateString(L), id: m.id.slice(0, 6) }))}</span> <button type="button" class="btn ghost" data-rs="unshare" data-id="${esc(m.id)}">${esc(t.fam_remove)}</button></li>`).join("") + `</ul>` : "") +
+          (t.fam_scope ? `<p class="hint" id="rs-famscope">${esc(t.fam_scope)}</p>` : "") +   // 家族に見えて直せる範囲（オーナーの決定 2027-01-01：全部を共有。品ごとの共有はない）
           `<p><button type="button" class="btn ghost" data-rs="fam">${esc(t.fam_make)}</button></p><p id="rs-famout" class="hint"></p>`;
       }
       el.innerHTML = `<p><button type="button" class="btn ghost" data-rs="retry" id="rs-retry" hidden>${esc(t.retry)}</button></p>` +
