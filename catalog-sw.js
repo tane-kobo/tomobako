@@ -1,7 +1,7 @@
 /* TOMOBAKO の目録の service worker（scripts/antique_catalog.py が作る。手で直さない）。
    範囲は各言語の catalog の画面だけ。同じサイトの GET だけを扱い、外のホストには触れない。
    画面は「通信を先に、だめなら控え」、CSS・JS・書体・アイコンは「控えを先に」（版が変われば控えを入れ替える）。 */
-const V = "tbc-b9a3b021af";
+const V = "tbc-f1ee1f64fc";
 const PRE = ["./ja/catalog.html", "./en/catalog.html", "./zh-hant/catalog.html", "./zh-hans/catalog.html", "./catalog.js", "./reed-sync.js", "./style.css", "./signal.js", "./fonts/fonts.css", "./catalog-icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => Promise.all(PRE.map(u => c.add(new URL(u, self.location).href).catch(() => null)))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("tbc-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

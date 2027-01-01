@@ -173,6 +173,9 @@
       st[q] = st[q] === v ? "" : v;
       if (q === "m") { st.s = ""; st.c = ""; sig("id_pick", st.m || "none"); }
       render();
+      // 安全の知らせ（銃・弾に見える物など）が出たら、次の問いではなく知らせを見せる（2027-01-01）
+      const stop = q === "s" ? pick.querySelector(".idstop:not([hidden])") : null;
+      if (stop) { stop.scrollIntoView({ block: "center", behavior: "smooth" }); sig("id_pick", "stop"); return; }
       const nextQ = q === "m" ? q2 : q === "s" ? q3 : null;
       if (nextQ && !nextQ.hidden) nextQ.scrollIntoView({ block: "start", behavior: "smooth" });
     });

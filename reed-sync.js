@@ -244,7 +244,11 @@
 
   function attach(o) {
     const L = (document.documentElement.lang || "ja").replace(/^zh-hant$/i, "zh-Hant").replace(/^zh-hans$/i, "zh-Hans");
-    const t = TX[L] || TX[L.slice(0, 2)] || TX.ja;
+    // サイトごとの言葉（o.tx[言語]）で上書きできる（Jimoto Japan は「旅・旅の仲間」の言葉。TOMOBAKO は「目録・家族」のまま）
+    const base = TX[L] || TX[L.slice(0, 2)] || (L === "ja" ? TX.ja : TX.en);
+    const t = Object.assign({}, base, (o.tx && (o.tx[L] || o.tx[L.slice(0, 2)] || (L === "ja" ? o.tx.ja : o.tx.en))) || {});
+    t.info = (o.tx && ((o.tx[L] || {}).info || (o.tx[L.slice(0, 2)] || {}).info)) || base.info;
+    const PRIV = o.privacyUrl === undefined ? "catalog-privacy.html" : o.privacyUrl;   // null なら説明のページへのリンクを出さない
     const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : "");
     const SK = "rs_" + o.site;
     let st = {};
@@ -418,6 +422,9 @@
         const l = byId.get(r.id);
         if (!l) { byId.set(r.id, r); changed = true; continue; }
         if (same(l, r)) continue;
+        // サイトが自分で足し合わせる品（Jimoto の候補リスト：人ごとの票・変更の印を持つ）
+        const cm = o.mergeItem ? o.mergeItem(l, r, base.get(r.id)) : null;
+        if (cm) { if (!same(cm.item, l)) { byId.set(r.id, cm.item); changed = true; } (cm.conflicts || []).forEach(n => conflicts.push(n)); continue; }
         const b = base.get(r.id);
         if (!b) { if ((r.u || 0) > (l.u || 0)) { byId.set(r.id, r); changed = true; } continue; }
         const lc = !same(l, b), rc = !same(r, b);
@@ -435,7 +442,7 @@
           if (m[k] === undefined) delete m[k];
         }
         m.u = Math.max(l.u || 0, r.u || 0);
-        if (clash) conflicts.push(m.name || m.id);
+        if (clash) conflicts.push(m.name || m.n || m.id);
         byId.set(r.id, m); changed = true;
       }
       for (const [id, x] of byId) if (tomb[id] && tomb[id] >= (x.u || 0)) { byId.delete(id); changed = true; }
@@ -512,6 +519,7 @@
           break;
         }
         if (!done) throw new Error("busy");
+        if (o.getPrivate) await syncPrivate();
         retryN = 0; clearTimeout(retryT);
         if (conflicts.length) note = fill(t.conflict, { n: conflicts.length, names: conflicts.slice(0, 5).join("・") });
         state(st.dirty ? "pending" : "ok");
@@ -525,11 +533,54 @@
         if (again) { again = false; setTimeout(sync, 500); }
       }
     }
+    // 自分だけの品（Jimoto：旅の条件・診断の答え・飛行機など）：家族・旅の仲間と分けている目録とは別に、いつも自分のアカウントの「private」に、
+    // パスキーから作った自分の鍵（KEK）で暗号にして預ける。仲間はこの箱を読めない（持ち主だけの名前。サーバーも owner を付けない呼び出しだけ）。
+    // 形：{items: [{id, u, ...}]}。品ごとに新しい方（u）が勝つ。消すときは中身を空（v: null）にした品を新しい u で残す。
+    async function syncPrivate() {
+      const keys = await kGet(SK).catch(() => null); if (!keys || !keys.kek) return;
+      const A = o.site + "/" + st.acc + "/private";
+      for (let round = 0; round < 3; round++) {
+        const lr = await api("GET", "/blobs"); if (!lr.ok) throw new Error("http " + lr.status);
+        const rb = ((await lr.json()).blobs || []).find(b => b.name === "private");
+        const L0 = o.getPrivate() || { items: [] };
+        const byId = new Map((L0.items || []).map(x => [x.id, x]));
+        let changedLocal = false, needPut = !rb || st.pdirty;
+        if (rb && rb.version !== st.ver.private) {
+          const g = await api("GET", "/blobs/private"); if (!g.ok) throw new Error("http " + g.status);
+          const R = JSON.parse(dec.decode(await open(keys.kek, await g.arrayBuffer(), A)));
+          const rIds = new Set();
+          for (const r of R.items || []) {
+            if (!r || !r.id) continue; rIds.add(r.id);
+            const l = byId.get(r.id);
+            if (!l || (r.u || 0) > (l.u || 0)) { byId.set(r.id, r); changedLocal = true; }
+            else if ((l.u || 0) > (r.u || 0)) needPut = true;
+          }
+          for (const id of byId.keys()) if (!rIds.has(id)) needPut = true;
+          st.ver.private = rb.version;
+        } else if (rb && !needPut) {
+          // サーバーは前回のまま：こちらで変わった品があれば送る
+          needPut = (L0.items || []).some(x => (x.u || 0) > (st.plast || 0));
+        }
+        const out = { items: [...byId.values()] };
+        if (changedLocal) o.setPrivate(out);
+        if (needPut) {
+          const h = rb ? { "If-Match": `"v${st.ver.private}"` } : { "If-None-Match": "*" };
+          const p = await api("PUT", "/blobs/private", await seal(keys.kek, enc.encode(JSON.stringify(out)), A), h);
+          if (p.status === 412) { st.ver.private = -1; continue; }
+          if (p.status === 413) { const j = await jsonOf(p); throw Object.assign(new Error("quota"), { j }); }
+          if (!p.ok) throw new Error("http " + p.status);
+          st.ver.private = (await p.json()).version;
+        }
+        st.pdirty = false; st.plast = Date.now(); saveSt();
+        return;
+      }
+      throw new Error("busy");
+    }
     const mb = n => n ? (n / 1048576).toFixed(1) + " MB" : "—";
     const later = () => { gen++; st.dirty = true; saveSt(); note = ""; state(navigator.onLine ? "pending" : "offline"); clearTimeout(timer); timer = setTimeout(sync, 2500); };
 
     // ---------- 画面 ----------
-    const info = () => `<details class="rs-info"><summary>${esc(t.info_h)}</summary><ul>${t.info.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="hint"><a href="catalog-privacy.html">${esc(t.privacy)}</a></p></details>`;
+    const info = () => `<details class="rs-info"><summary>${esc(t.info_h)}</summary><ul>${t.info.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` + (PRIV ? `<p class="hint"><a href="${esc(PRIV)}">${esc(t.privacy)}</a></p>` : "") + `</details>`;
     async function draw() {
       const el = o.el; if (!el) return;
       if (!pkOK()) { el.innerHTML = `<p class="hint">${esc(t.no_pk)}</p>` + info(); return; }
@@ -761,6 +812,7 @@
       editorClosed: () => { curId = null; if (o.contribEl) o.contribEl.innerHTML = ""; },
       syncNow: sync,
       // 「この端末の目録を全部消す」：アカウントには残し、この端末ではログアウトする（しないと次の同期で戻ってくる）
+      privateChanged: () => { st.pdirty = true; if (DK) later(); else saveSt(); },
       panelShown: () => { if (DK && st.token) { me = null; draw(); } },
       deviceCleared: async () => { if (st.token || DK) { clearTimeout(timer); await signOut(); st.tomb = {}; saveSt(); draw(); say(t.cleared_out); } }
     };
