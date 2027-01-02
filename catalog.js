@@ -3,7 +3,14 @@
    保存はこの端末の中：小さなデータは localStorage「tb_catalog_v1」、写真は IndexedDB「tb_catalog」（長い辺1200pxに縮めてから）。
    アカウントの保存（reed-sync.js）は設定で有効なときだけ。数えるのは signal.js の件数だけ（品の名前・メモ・写真・金額は送らない）。
    1品：{id, c:作った時刻, u:直した時刻, name, cat, band, maker, marks, h, w, d, cond, condn, period, prov, room, acqd, acqp,
-         st: keep|consider|sold|gave|disposed, soldd, soldp, soldb:{lo,hi,d}（売ったときの目安）, heir, notes, ph:[{id,k}]} */
+         st: keep|consider|sold|gave|disposed, soldd, soldp, soldb:{lo,hi,d}（売ったときの目安）, heir, notes, ph:[{id,k}],
+         カルテ（2027-01）：boxi（箱書き）, story（品の物語：親から聞いたこと）, storyby（だれから聞いたか）, res:[{t, u}]（調べた結果と出典）,
+         unk:[項目名]（「分からない」の印）, ph の k は写真で見比べるの5か所（whole|mark|box|damage|size|other）。真贋の欄は作らない。
+         決めたこと（2027-01）：dl:[{s: undecided|keep|give|sell|consult, ag: hold|agreed（保留・家族で合意）, r: 理由, d: 日付, by: 頭文字}]（足していくだけ。最後が今）。
+         st は品のいまの状態（keep＝手元にある|sold|gave|disposed）。古い consider は dl の「売る・保留」へ（元の値は st0 に残す）。
+         mv：形の版（古い目録は mig() が開いたときに直す。消す項目は無い）,
+         aprp・aprby・aprd（査定の額・だれ・日。本人が入れる）, askp（売るときの希望の額）, pv: ""|show|hide（家族向けの印刷・リンクに目安と額を出すか。""＝目録の設定）}
+   目録の設定 S.opt：{fp: 家族向けに目安と額を出す（既定 true）}。値段の合計・人ごとの小計・高い順・買った額との比べは出さない（2027-01-01 オーナー）。 */
 (() => {
   "use strict";
   const D = document.getElementById("cat-data");
@@ -17,7 +24,7 @@
   const CAT = Object.fromEntries(C.cats.map(c => [c.id, c]));
   const MK = Object.fromEntries(C.makers.map(m => [m.id, m]));
   const GONE = new Set(["sold", "gave", "disposed"]);
-  const ST = ["keep", "consider", "sold", "gave", "disposed"];
+  const DK = ["undecided", "keep", "give", "sell", "consult", "gone"];
   const DAY = 864e5;
   const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const today = () => new Date().toISOString().slice(0, 10);
@@ -26,6 +33,7 @@
   const dstr = ts => ts ? new Date(ts).toLocaleDateString(loc, { year: "numeric", month: "short", day: "numeric" }) : "";
 
   // ---------- 保存（端末の中） ----------
+  const MV = 3, PHK = { front: "whole", base: "mark" };
   let S = load();
   let RS = null;   // アカウントの保存（下で設定）
   function load() {
@@ -35,8 +43,21 @@
     s.watch = Array.isArray(s.watch) ? s.watch : [];
     s.bk = s.bk && typeof s.bk === "object" ? s.bk : { at: 0, adds: 0, dirty: false };
     s.migrated = Array.isArray(s.migrated) ? s.migrated : [];
+    s.opt = Object.assign({ fp: true, wn: true }, s.opt && typeof s.opt === "object" ? s.opt : {});
     s.items = s.items.filter(x => x && typeof x === "object" && x.id);
+    s.items.forEach(mig);
     return s;
+  }
+  // 古い形の品を今の形に（何度よんでも同じ。u は変えない＝同期で古い方が勝たないように。元の値は消さない）
+  function mig(x) {
+    if (!x || typeof x !== "object" || (x.mv || 1) >= MV) return x;
+    if ((x.mv || 1) < 2 && Array.isArray(x.ph)) x.ph.forEach(p => { if (p && PHK[p.k]) p.k = PHK[p.k]; });
+    if (x.st === "consider") {
+      x.st0 = "consider"; x.st = "keep";
+      if (!Array.isArray(x.dl) || !x.dl.length) x.dl = [{ s: "sell", ag: "hold", r: T.migr_dec, d: x.u ? new Date(x.u).toISOString().slice(0, 10) : "", by: "" }];
+    }
+    x.mv = MV;
+    return x;
   }
   function persistLS() {
     try { localStorage.setItem(K, JSON.stringify(S)); return true; } catch (e) { msg(T.store_full); return false; }
@@ -122,7 +143,11 @@
   }
 
   // ---------- 値段の目安 ----------
+  // 象牙の品（名前・メモなどに「象牙」「ivory」）には、どの画面・印刷・リンクでも目安を出さない（決まりがあり、海外へ出せないため）
+  const IVORY = /象牙|ivory/i;
+  const isIvory = x => !!x && IVORY.test([x.name, x.notes, x.marks, x.boxi, x.story, x.prov, x.condn, x.maker].join(" "));
   function bandOf(x, catId, bandId) {
+    if (isIvory(x)) return null;
     const c = CAT[catId != null ? catId : x.cat];
     if (!c || !c.b.length) return null;
     const bid = bandId != null ? bandId : x.band;
@@ -144,12 +169,24 @@
     return fill(T.yen, { v: Math.round(v).toLocaleString("ja") });
   }
   const rng = (lo, hi) => fill(T.approx, { a: yen(lo), b: yen(hi) });
-  function sum(xs) {
-    let lo = 0, hi = 0, n = 0, nob = 0;
-    xs.forEach(x => { const b = bandOf(x); n++; if (b) { lo += b.lo; hi += b.hi; } else nob++; });
-    return { lo, hi, n, nob };
+  // 家族向けの印刷・希望のリンクに目安と額を出すか（持ち主の画面にはいつも出す）
+  const famPrice = x => x.pv === "show" || (x.pv !== "hide" && S.opt.fp !== false);
+  // 写し・複製の帯（品目の中で「写し・複製だけ」の帯。本物の場合の目安の横に添える）
+  function copyBand(catId) { const c = CAT[catId]; const b = c && c.b.find(y => y.cp === 2 && y.lo != null); return b ? rng(b.lo, b.hi) : ""; }
+  const num = v => v !== "" && v != null && Number(v) > 0;
+  // 本人が入れた額（査定・希望）の1行
+  function ownPrices(x) {
+    const o = [];
+    if (num(x.aprp)) o.push(fill(T.apr_of, { p: yen(Number(x.aprp)), by: x.aprby || "—", d: x.aprd || "—" }));
+    if (num(x.askp) && decOf(x).s === "sell") o.push(fill(T.ask_of, { p: yen(Number(x.askp)) }));
+    return o.join(L === "ja" ? "・" : " · ");
   }
   const active = () => S.items.filter(x => !GONE.has(x.st || "keep"));
+  // 決めたこと：最後の記録が今。記録が無ければ「まだ決めていない・保留」
+  const decOf = x => { const a = Array.isArray(x.dl) ? x.dl : []; return a.length ? a[a.length - 1] : { s: "undecided", ag: "hold", r: "", d: "", by: "" }; };
+  const isDecided = x => GONE.has(x.st || "keep") || decOf(x).s !== "undecided";
+  const fkey = x => GONE.has(x.st || "keep") ? "gone" : decOf(x).s;
+  const decLabel = x => GONE.has(x.st || "keep") ? fill(T.dec_gone, { s: T.st[x.st] }) : T.dec[decOf(x).s] + (decOf(x).s !== "undecided" && decOf(x).ag === "agreed" ? (L === "ja" ? "・" : " · ") + T.ag.agreed : "");
   const nameOf = x => x.name || (CAT[x.cat] && CAT[x.cat].n) || T.f_cat_unk;
   const catName = id => (CAT[id] && CAT[id].n) || T.f_cat_unk;
   const makerName = x => x.maker || "";
@@ -157,20 +194,32 @@
   // ---------- 画面の部品 ----------
   // 知らせ：利用者が何かをした直後だけ、何が起きたかを出し、5秒で薄れて消える（aria-live の role=status はそのまま）
   const msgT = {};
+  // 下に数秒出る知らせ（取り消せる操作は「取り消す」つき）。確かめの窓は出さない（UX_PRINCIPLES 5-1）
+  let toastT = 0, undoFn = null;
+  function toast(s, undo) {
+    const el = $("cat-toast"); if (!el) return;
+    clearTimeout(toastT); undoFn = undo || null;
+    el.querySelector("span").textContent = s; $("cat-undo").hidden = !undo; el.hidden = !s;
+    if (s) toastT = setTimeout(() => { el.hidden = true; const f = undoFn; undoFn = null; if (f && f.expire) f.expire(); }, undo ? 7000 : 4000);
+  }
   function msg(s, where) {
     const id = where || "cat-msg", el = $(id); if (!el) return;
+    if (id === "cat-msg" && s) toast(s);
     clearTimeout(msgT[id]); el.classList.remove("fade");
     el.textContent = s || "";
     if (s) msgT[id] = setTimeout(() => { el.classList.add("fade"); msgT[id] = setTimeout(() => { if (el.textContent === s) el.textContent = ""; el.classList.remove("fade"); }, 600); }, 5000);
   }
   function drawSum() {
-    const xs = active(), s = sum(xs);
-    $("cat-total").textContent = s.n - s.nob > 0 ? rng(s.lo, s.hi) : T.sum_none;
-    $("cat-n").textContent = nItems(s.n);
-    $("cat-nob").textContent = s.nob ? fill(T.noband_n, { n: s.nob }) : "";
-    $("cat-chk").textContent = C.checked ? fill(T.checked, { d: C.checked }) : "";
+    const m = S.items.length, n = S.items.filter(isDecided).length, a = S.items.filter(x => !GONE.has(x.st || "keep") && decOf(x).s !== "undecided" && decOf(x).ag === "agreed").length;
+    const kk = S.items.filter(x => fkey(x) === "undecided").length;
+    $("cat-total").textContent = m ? fill(T.prog, { m, n }) + (kk ? `（${fill(T.left_s, { k: kk })}）` : "") : T.prog_none;
+    document.body.classList.toggle("cat-has", m > 0);   // 品があるときは上を詰める（パンくず・サイト内検索をスマホでは隠す）
+    if (m) $("cat-first").hidden = true;
+    const k = S.items.filter(x => fkey(x) === "undecided").length;
+    $("cat-n").textContent = m ? `${k ? fill(T.left, { k }) : T.left0} · ${fill(T.prog_ag, { a })}` : "";
+    $("cat-bkb").hidden = !S.items.length;
     $("cat-lbk").textContent = S.bk.at ? fill(T.lastbk, { d: dstr(S.bk.at) }) : (S.items.length ? T.lastbk_never : "");
-    $("cat-excl").hidden = xs.length === S.items.length;
+    $("cat-fp").checked = S.opt.fp !== false; $("cat-wn").checked = S.opt.wn !== false;
     // 控えの催促：前の控えから変わった所があり、7日を過ぎたか、5点より多く増えたとき
     const ban = $("cat-bkban");
     const ref = S.bk.at || Math.min(...S.items.map(x => x.c || Date.now()), Date.now());
@@ -184,8 +233,8 @@
     ban.textContent = why.length ? fill(T.bk_banner, { why: why.join(L === "ja" ? "・" : ", ") }) : "";
   }
 
-  // タブ
-  const TABS = ["list", "mix", "hist", "sell", "bk"];
+  // タブ（2027-01-01 オーナー「直感的に」：品・家族・売る・控え・印刷の4つ。内訳は控えの中、移り変わりとウォッチは売るの中）
+  const TABS = ["list", "fam", "sell", "bk"];
   let cur = "list";
   function show(k, focus) {
     cur = k;
@@ -193,11 +242,14 @@
       const b = $("tab-" + t), p = $("pane-" + t);
       b.setAttribute("aria-selected", t === k ? "true" : "false"); b.tabIndex = t === k ? 0 : -1; p.hidden = t !== k;
     });
-    $("cat-ed").hidden = true;
+    $("cat-ed").hidden = true; $("cat-qa").hidden = true; fab();
     if (focus) $("tab-" + k).focus();
     draw();
     if (k === "bk" && RS && RS.panelShown) RS.panelShown();   // 共有している家族の人数などを新しくする
   }
+  // 「＋ 写真から加える」の浮いたボタン：品の画面・写真から加える画面を開いている間は隠す
+  function fab() { $("cat-fab").hidden = cur !== "list" || !$("cat-ed").hidden || !$("cat-qa").hidden || !S.items.length;   // 品が無いときは、空の画面の大きなボタンが同じ役（2つ重ねない）
+    document.body.classList.toggle("cat-editing", !$("cat-ed").hidden); }
   document.querySelector(".cat-tabs").addEventListener("click", e => { const b = e.target.closest("[role=tab]"); if (b) show(b.id.slice(4)); });
   document.querySelector(".cat-tabs").addEventListener("keydown", e => {
     const i = TABS.indexOf(cur);
@@ -205,8 +257,8 @@
     if (e.key === "ArrowLeft") { e.preventDefault(); show(TABS[(i + TABS.length - 1) % TABS.length], true); }
   });
 
-  // ---------- 一覧 ----------
-  let fst = "*";
+  // ---------- 一覧：写真の格子（既定）と文字の一覧。置き場所・箱でまとめられる ----------
+  let fst = "*", ORDER = [];
   function catOptions(sel, withAll) {
     const used = new Set(S.items.map(x => x.cat || ""));
     let h = withAll ? `<option value="*">${esc(T.f_cat_all)}</option>` : "";
@@ -220,65 +272,248 @@
     const b = bandOf(x);
     return b ? rng(b.lo, b.hi) : T.noband;
   }
+  // 一覧の1行：本物の場合の目安（持ち主の画面）
+  const bandLine = x => { const b = bandOf(x); return b ? `${T.band_s}${L === "en" ? ": " : "："}${rng(b.lo, b.hi)}` : ""; };
+  const CAM = '<svg class="cat-cam" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  // 1つの品のタイル：写真（無ければ「写真を撮る」）・短い名前・決めたことの札
+  function tile(x) {
+    const p = (x.ph || [])[0];
+    const ph = p ? `<span class="cat-th"><img data-ph="${esc(p.id)}" alt="" width="160" height="160"></span>` : "";
+    const noph = p ? "" : `<button type="button" class="cat-tnoph" data-id="${esc(x.id)}">${CAM}<span>${esc(T.noph)}</span><span class="vh"> ${esc(nameOf(x))}</span></button>`;
+    return `<li class="cat-it st-${esc(x.st || "keep")} dec-${esc(fkey(x))}${p ? "" : " noph"}">${noph}<button type="button" class="cat-open" data-id="${esc(x.id)}">${ph}` +
+      `<span class="cat-tx"><b>${esc(nameOf(x))}</b><span class="cat-sub">${esc([x.cat ? catName(x.cat) : "", makerName(x), x.room, x.bx].filter(Boolean).join(" · "))}</span>` +
+      `<span class="cat-band">${esc(bandLine(x))}</span></span><span class="cat-stl">${esc(decLabel(x))}</span>${x.acq ? `<span class="cat-acqm">${esc(T.acq_mark)}</span>` : ""}</button></li>`;
+  }
   function drawList() {
     const has = S.items.length > 0;
-    $("cat-empty").hidden = has; $("cat-app").hidden = !has;
-    if (!has) return;
-    const cnt = k => S.items.filter(x => (x.st || "keep") === k).length;
-    $("cat-st").innerHTML = [["*", T.f_all, S.items.length]].concat(ST.map(k => [k, T.st[k], cnt(k)]))
+    $("cat-empty").hidden = has; $("cat-app").hidden = !has; fab();
+    if (!has) { ORDER = []; return; }
+    const cnt = k => S.items.filter(x => fkey(x) === k).length;
+    $("cat-st").innerHTML = [["*", T.f_all, S.items.length]].concat(DK.map(k => [k, k === "gone" ? T.f_gone : k === "undecided" ? T.f_undec : T.dec[k], cnt(k)]).filter(r => r[2] || r[0] === "undecided"))
       .map(([k, n, c]) => `<button type="button" class="chip cat-stb${fst === k ? " on" : ""}" data-st="${k}" aria-pressed="${fst === k}">${esc(n)} <small>${c}</small></button>`).join("");
     const fc = $("cat-fcat"), fcv = fc.value || "*";
     fc.innerHTML = catOptions(fcv, true);
     if (![...fc.options].some(o => o.value === fcv)) fc.value = "*";
-    const q = $("cat-q").value.trim().toLowerCase(), sort = $("cat-sort").value;
-    let ys = S.items.filter(x => (fst === "*" || (x.st || "keep") === fst) && (fc.value === "*" || (x.cat || "") === fc.value)
-      && (!q || [x.name, x.maker, x.notes, x.marks, x.room, catName(x.cat)].join(" ").toLowerCase().includes(q)));
-    const hiOf = x => { const b = bandOf(x); return b ? b.hi * 1e6 + b.lo : -1; };
-    ys.sort(sort === "hi" ? (a, b) => hiOf(b) - hiOf(a) : sort === "name" ? (a, b) => nameOf(a).localeCompare(nameOf(b), L) : sort === "room" ? (a, b) => (a.room || "￿").localeCompare(b.room || "￿", L) : (a, b) => (b.c || 0) - (a.c || 0));
+    // 並べ方の3つのボタン（UX_PRINCIPLES 5-2）：最近加えた順（既定）・部屋・箱ごと・まだ決めていない品を上に
+    const qv = S.qv == null ? "recent" : ["recent", "place", "undec"].includes(S.qv) ? S.qv : "";
+    $("cat-qv").querySelectorAll("[data-qv]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.qv === qv)));
+    const q = $("cat-q").value.trim().toLowerCase(), sort = qv === "recent" ? "new" : $("cat-sort").value, grp = qv === "place" ? "place" : qv === "undec" ? "dec" : qv === "recent" ? "" : $("cat-group").value, view = S.view === "list" ? "list" : "grid";
+    $("cat-view").querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view ? "true" : "false"));
+    if (fst !== "*" && !S.items.some(x => fkey(x) === fst)) fst = "*";
+    let ys = S.items.filter(x => (fst === "*" || fkey(x) === fst) && (fc.value === "*" || (x.cat || "") === fc.value)
+      && (!q || [x.name, x.maker, x.notes, x.marks, x.boxi, x.story, x.prov, x.room, x.bx, x.acqs, x.acqm, catName(x.cat)].join(" ").toLowerCase().includes(q)));
+    ys.sort(sort === "name" ? (a, b) => nameOf(a).localeCompare(nameOf(b), L) : sort === "room" ? (a, b) => (a.room || "￿").localeCompare(b.room || "￿", L) : (a, b) => (b.c || 0) - (a.c || 0));
     $("cat-count").textContent = fill(T.shown, { n: ys.length, all: S.items.length });
-    $("cat-list").innerHTML = ys.map(x => {
-      const p = (x.ph || [])[0];
-      return `<li class="cat-it st-${esc(x.st || "keep")}"><button type="button" class="cat-open" data-id="${esc(x.id)}">` +
-        `<span class="cat-th">${p ? `<img data-ph="${esc(p.id)}" alt="" width="72" height="72">` : `<span class="cat-noph" aria-hidden="true"></span>`}</span>` +
-        `<span class="cat-tx"><b>${esc(nameOf(x))}</b><span class="cat-sub">${esc([catName(x.cat), makerName(x), x.room].filter(Boolean).join(" · "))}</span>` +
-        `<span class="cat-band">${esc(bandText(x))}</span></span><span class="cat-stl">${esc(T.st[x.st || "keep"])}</span></button></li>`;
-    }).join("");
+    $("cat-count").hidden = ys.length === S.items.length;   // 絞ったときだけ
+    let groups = [["", ys]];
+    if (grp) {
+      const m = new Map();
+      const gk = x => grp === "place" ? [x.room, x.bx].filter(Boolean).join(" / ") : grp === "dec" ? (fkey(x) === "undecided" ? T.g_undec : T.g_dec) : x[grp] || "";
+      ys.forEach(x => { const k = gk(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+      groups = grp === "dec" ? [T.g_undec, T.g_dec].filter(k => m.has(k)).map(k => [k, m.get(k)]) : [...m.entries()].sort((a, b) => (a[0] || "￿").localeCompare(b[0] || "￿", L, { numeric: true }));
+    }
+    ORDER = groups.flatMap(g => g[1].map(x => x.id));
+    const cls = `cat-list ${view === "list" ? "mode-list" : "mode-grid"}`;
+    $("cat-list").innerHTML = groups.map(([k, xs]) => (grp ? `<h3 class="cat-gh">${esc(k || (grp === "place" ? T.grp_noplace : T.grp_unset))} <small>${esc(nItems(xs.length))}</small></h3>` + (grp === "place" && !k ? `<p class="cat-ghint">${esc(T.grp_noplace_hint)}</p>` : "") : "") +
+      `<ul class="${cls}">${xs.map(tile).join("")}</ul>`).join("");
     fillThumbs($("cat-list"));
+    $("cat-hint1").hidden = !!S.hint1;   // 最初の1回だけの一言
   }
+  $("cat-qv").addEventListener("click", e => { const b = e.target.closest("[data-qv]"); if (!b) return; S.qv = b.dataset.qv; persistLS(); drawList(); });
+  $("cat-hint1-ok").addEventListener("click", () => { S.hint1 = 1; persistLS(); $("cat-hint1").hidden = true; });
+  // 小さな写真（320px。加えたときに端末で作って IndexedDB に置いたもの）は、画面に近づいたときだけ読む（100点を超えても軽く）
+  const IO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { IO.unobserve(e.target); loadThumb(e.target); } }), { rootMargin: "600px 0px" }) : null;
+  async function loadThumb(im) { const u = await thumbURL(im.dataset.ph); if (u) im.src = u; else im.remove(); }
   function fillThumbs(root) {
-    root.querySelectorAll("img[data-ph]").forEach(async im => { const u = await thumbURL(im.dataset.ph); if (u) im.src = u; else im.remove(); });
+    root.querySelectorAll("img[data-ph]").forEach(im => { if (IO && root.id === "cat-list") IO.observe(im); else loadThumb(im); });
   }
   $("cat-st").addEventListener("click", e => { const b = e.target.closest(".cat-stb"); if (b) { fst = b.dataset.st; drawList(); } });
-  ["cat-sort", "cat-fcat"].forEach(i => $(i).addEventListener("change", drawList));
+  ["cat-sort", "cat-group"].forEach(i => $(i).addEventListener("change", () => { S.qv = ""; persistLS(); drawList(); }));
+  $("cat-fcat").addEventListener("change", drawList);
   $("cat-q").addEventListener("input", drawList);
-  $("cat-list").addEventListener("click", e => { const b = e.target.closest(".cat-open"); if (b) edit(b.dataset.id); });
+  $("cat-view").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; S.view = b.dataset.v; persistLS(); drawList(); });
+  $("cat-list").addEventListener("click", e => {
+    const n = e.target.closest(".cat-tnoph"); if (n) { phTarget = n.dataset.id; $("cat-phq").click(); return; }
+    const b = e.target.closest(".cat-open"); if (b) edit(b.dataset.id);
+  });
+
+  // ---------- 写真から加える：カメラ・写真を先に。名前は無くてもよい（「品 12」） ----------
+  let QA = null, phTarget = null;   // QA：{ids: [写真のid]}
+  async function takePhotos(files, where) {
+    const ids = [];
+    msg(T.ph_busy, where);
+    for (const f of files) {
+      let ph;
+      try { ph = await makePhoto(f); } catch (e) { msg(T.ph_bad, where); continue; }
+      const id = "p" + rid();
+      try { await phPut({ id, full: ph.full, thumb: ph.thumb }); } catch (e) { msg(T.store_full, where); break; }
+      ids.push(id);
+    }
+    if (ids.length) msg("", where);
+    return ids;
+  }
+  const autoName = () => { S.seq = Math.max(S.seq || 0, S.items.length) + 1; return fill(T.auto_name, { n: S.seq }); };
+  $("cat-addph-f").addEventListener("change", async e => {
+    const files = [...(e.target.files || [])]; e.target.value = "";
+    if (!files.length) return;
+    if (QA) await dropQA();
+    const ids = await takePhotos(files, "cat-msg");
+    if (!ids.length) return;
+    QA = { ids };
+    TABS.forEach(t => { $("pane-" + t).hidden = true; }); $("cat-ed").hidden = true;
+    $("cat-qa").hidden = false; fab();
+    $("cat-qa-h").textContent = fill(T.qa_h, { n: ids.length });
+    $("cat-qaph").innerHTML = ids.map(id => `<img data-ph="${esc(id)}" alt="" width="160" height="160">`).join("");
+    fillThumbs($("cat-qaph"));
+    $("cat-qaname").value = ""; $("cat-qaname").placeholder = fill(T.auto_name, { n: Math.max(S.seq || 0, S.items.length) + 1 });
+    $("cat-qaeach").hidden = ids.length < 2; $("cat-qaeach").textContent = fill(T.qa_each, { n: ids.length });
+    qaRooms();
+    $("cat-qa").scrollIntoView({ block: "start" });
+    $("cat-qaname").focus({ preventScroll: true });
+  });
+  // 撮るときの置き場所（部屋・箱）：片付けは部屋ごとに回るので、前に入れた場所を次の品にも残す（UX_PRINCIPLES 5-2「場所ごと」）
+  function qaRooms() {
+    const seen = new Map();
+    S.items.slice().sort((a, b) => (b.c || 0) - (a.c || 0)).forEach(y => { if (y.room && !seen.has(y.room)) seen.set(y.room, 1); });
+    const rs = [...seen.keys()];
+    $("cat-qaroom").value = S.qroom && rs.concat([S.qroom]).includes(S.qroom) ? S.qroom : "";
+    $("cat-qarooms").innerHTML = rs.slice(0, 6).map(r => `<button type="button" class="chip" data-room="${esc(r)}" aria-pressed="${r === $("cat-qaroom").value}">${esc(r)}</button>`).join("");
+    $("cat-qarooms").hidden = !rs.length;
+    $("f-rooms").innerHTML = rs.map(v => `<option value="${esc(v)}">`).join("");
+  }
+  $("cat-qarooms").addEventListener("click", e => { const b = e.target.closest("[data-room]"); if (!b) return; const on = $("cat-qaroom").value !== b.dataset.room; $("cat-qaroom").value = on ? b.dataset.room : ""; $("cat-qarooms").querySelectorAll("[data-room]").forEach(y => y.setAttribute("aria-pressed", String(on && y === b))); });
+  $("cat-qaroom").addEventListener("input", () => { const v = $("cat-qaroom").value.trim(); $("cat-qarooms").querySelectorAll("[data-room]").forEach(y => y.setAttribute("aria-pressed", String(y.dataset.room === v))); });
+  function newItem(name, ph, room) {
+    const now = Date.now();
+    const x = { id: rid(), mv: MV, c: now, u: now, name: name || autoName(), st: "keep", ph };
+    if (room) x.room = room;
+    S.items.push(x);
+    if (!changed(1)) { S.items.pop(); return null; }
+    sig("catalog_add", "unknown"); sig("catalog_quick", ph.length ? "photo" : "none");
+    return x;
+  }
+  async function dropQA() { if (QA) for (const id of QA.ids) { await phDel(id).catch(() => {}); forget(id); } QA = null; }
+  function qaAdd(each, more) {
+    if (!QA) return;
+    const name = $("cat-qaname").value.trim().slice(0, 200), room = $("cat-qaroom").value.trim().slice(0, 100), ids = QA.ids;
+    QA = null;
+    S.qroom = room;
+    let xs = [];
+    if (each) xs = ids.map((id, i) => newItem(i === 0 ? name : "", [{ id, k: "whole" }], room));
+    else xs = [newItem(name, ids.map((id, i) => ({ id, k: i === 0 ? "whole" : "other" })), room)];
+    xs = xs.filter(Boolean);
+    $("cat-qa").hidden = true;
+    askPersist();
+    if (more && xs[0]) { edit(xs[0].id); return; }
+    show("list");
+    msg((xs.length > 1 ? fill(T.qa_added_n, { n: xs.length }) : xs[0] ? fill(T.qa_added, { n: nameOf(xs[0]) }) : T.store_full) + (xs[0] && room ? " " + fill(T.qa_room_set, { r: room }) : ""));
+  }
+  $("cat-qaadd").addEventListener("click", () => qaAdd(false, false));
+  $("cat-qaeach").addEventListener("click", () => qaAdd(true, false));
+  $("cat-qamore").addEventListener("click", () => qaAdd(false, true));
+  $("cat-qacancel").addEventListener("click", async () => { await dropQA(); show("list"); });
+  $("cat-qaname").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); qaAdd(false, false); } });
+  // 写真の無いタイルの「写真を撮る」：その品に写真を入れる（全体の写真として）
+  $("cat-phq").addEventListener("change", async e => {
+    const files = [...(e.target.files || [])]; e.target.value = "";
+    const x = S.items.find(y => y.id === phTarget); phTarget = null;
+    if (!files.length || !x) return;
+    const ids = await takePhotos(files, "cat-msg");
+    if (!ids.length) return;
+    x.ph = (x.ph || []).concat(ids.map((id, i) => ({ id, k: !x.ph.length && i === 0 ? "whole" : "other" }))); x.u = Date.now();
+    changed(0); drawList(); msg(fill(T.ph_added, { n: nameOf(x) })); askPersist();
+  });
 
   // ---------- 品の記録（入力） ----------
   let E = null;   // 編集中：{x: 下書き, isNew, added: [写真のid], removed: [写真のid]}
-  const F = ["name", "cat", "band", "st", "maker", "marks", "h", "w", "d", "cond", "condn", "period", "prov", "room", "heir", "notes"];
+  const F = ["name", "cat", "band", "st", "maker", "marks", "boxi", "story", "storyby", "h", "w", "d", "cond", "condn", "period", "prov", "room", "bx", "heir", "notes", "aprp", "aprby", "aprd", "askp", "pv", "acqv", "acqs", "acqm", "acqc", "acqdoc"];
   const FID = { "sold-d": "soldd", "sold-p": "soldp", "acq-d": "acqd", "acq-p": "acqp" };
   function edit(id, preset) {
     const x0 = id && S.items.find(y => y.id === id);
-    const x = x0 ? JSON.parse(JSON.stringify(x0)) : Object.assign({ id: rid(), st: "keep", ph: [] }, preset || {});
+    const x = x0 ? JSON.parse(JSON.stringify(x0)) : Object.assign({ id: rid(), st: "keep", ph: [], mv: MV }, preset || {});
     E = { x, isNew: !x0, added: [], removed: [] };
-    $("cat-ed-h").textContent = x0 ? T.edit_h : T.new_h;
+    if (x0) { S.last = x0.id; S.hint1 = 1; persistLS(); } $("cat-resume").hidden = true;
+    if (!undoFn) { clearTimeout(toastT); $("cat-toast").hidden = true; }
     $("f-cat").innerHTML = catOptions(x.cat || "", false);
     $("f-makers").innerHTML = C.makers.map(m => `<option value="${esc(m.n)}">`).join("");
     const uniq = k => [...new Set(S.items.map(y => y[k]).filter(Boolean))];
     $("f-rooms").innerHTML = uniq("room").map(v => `<option value="${esc(v)}">`).join("");
     $("f-heirs").innerHTML = uniq("heir").map(v => `<option value="${esc(v)}">`).join("");
+    $("f-bxs").innerHTML = uniq("bx").map(v => `<option value="${esc(v)}">`).join("");
     F.forEach(k => { const el = $("f-" + k); if (el && k !== "band") el.value = x[k] != null ? x[k] : ""; });
     Object.entries(FID).forEach(([f, k]) => { $("f-" + f).value = x[k] != null ? x[k] : ""; });
     bandSel(x.band || "");
+    const uk = new Set(x.unk || []);
+    document.querySelectorAll(".cat-unkc").forEach(c => { c.checked = uk.has(c.dataset.f); });
+    drawRes(x.res || []);
+    const dc = decOf(x);
+    $("f-dec").value = dc.s; $("f-ag").value = dc.ag || "hold"; $("f-decr").value = dc.r || ""; $("f-decd").value = dc.d || today(); $("f-decby").value = dc.by || S.me || "";
+    drawDl(x); decChips();
+    $("sec-acq").open = !!(x.acq || x.acqs || x.acqv);
+    $("sec-dec").open = !!x0;   // 新しく書く品は名前から。開いた品は決めたことのボタンが写真のすぐ下   // 買った品：記録の節を開いておく
+    $("f-wish").hidden = !wishOf(x).length; $("f-wish").textContent = wishOf(x).length ? `${T.w_all_h}：${wishTxt(x, true)}` + (needTalk(x) ? `（${T.w_talk_h}）` : "") : "";
     $("f-del").hidden = !x0; $("f-print").hidden = !x0;
+    // 保存の形は1つ：すでにある品は書いたそばから自動で保存し、下のボタンは「閉じる」だけ。新しく書く品は「記録する／やめる」
+    $("f-submit").textContent = x0 ? T.closeb : T.save; $("f-cancel").hidden = !!x0; $("f-saved").textContent = x0 ? T.autosave_note : "";
     drawPhotos();
     soldBox();
     TABS.forEach(t => { $("pane-" + t).hidden = true; });
-    $("cat-ed").hidden = false;
+    $("cat-qa").hidden = true;
+    $("cat-ed").hidden = false; fab();
+    $("cat-ed-h").textContent = x0 ? nameOf(x) : T.new_h;
+    const i = ORDER.indexOf(x.id);
+    $("cat-prev").disabled = !x0 || i <= 0; $("cat-next").disabled = !x0 || i < 0 || i >= ORDER.length - 1;
+    $("f-next").hidden = $("cat-next").disabled;   // 親指の届く下の帯にも「次の品」（決めたことを続けて付けるとき）
+    drawViewer();
     if (RS && RS.editorOpened) RS.editorOpened(x.id, !x0);
-    $("cat-ed-h").focus();
     $("cat-ed").scrollIntoView({ block: "start" });
+    $("cat-ed-h").focus({ preventScroll: true });
   }
+  // 大きな写真：横にすべらせて写真を替える。端の写真からさらにすべらせると前・次の品へ
+  async function drawViewer() {
+    const ps = E ? E.x.ph : [];
+    const vs = $("cat-vs");
+    vs.innerHTML = ps.length ? ps.map(p => `<figure class="cat-vf"><img data-full="${esc(p.id)}" alt="" width="800" height="800"><figcaption>${esc((T.ph_kinds.find(k => k[0] === p.k) || [, ""])[1])}</figcaption></figure>`).join("")
+      : `<label class="cat-vnone" for="phf-whole">${CAM}<span>${esc(T.vw_none)}</span></label>`;
+    vs.scrollLeft = 0; vpos();
+    const id0 = E && E.x.id;
+    for (const im of vs.querySelectorAll("img[data-full]")) {
+      const t = await thumbURL(im.dataset.full); if (t && !im.src) im.src = t;   // 先に小さな写真、あとで大きな写真
+      const u = await fullURL(im.dataset.full); if (!E || E.x.id !== id0) { if (u) URL.revokeObjectURL(u); return; }
+      if (u) { im.src = u; im.dataset.big = u; }
+    }
+  }
+  function vpos() {
+    const vs = $("cat-vs"), n = vs.querySelectorAll(".cat-vf").length;
+    const i = n ? Math.min(n, Math.round(vs.scrollLeft / Math.max(1, vs.clientWidth)) + 1) : 0;
+    $("cat-vpos").textContent = n ? fill(T.vw_pos, { i, n }) : "";
+  }
+  $("cat-vs").addEventListener("scroll", () => requestAnimationFrame(vpos), { passive: true });
+  let tx0 = null;
+  $("cat-vs").addEventListener("touchstart", e => { tx0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, $("cat-vs").scrollLeft] : null; }, { passive: true });
+  $("cat-vs").addEventListener("touchend", e => {
+    if (!tx0) return;
+    const vs = $("cat-vs"), dx = e.changedTouches[0].clientX - tx0[0], dy = e.changedTouches[0].clientY - tx0[1];
+    const atEnd = tx0[2] + vs.clientWidth >= vs.scrollWidth - 4, atStart = tx0[2] <= 4;
+    tx0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+    if (dx < 0 && atEnd) step(1); else if (dx > 0 && atStart) step(-1);
+  }, { passive: true });
+  $("cat-vs").addEventListener("keydown", e => {
+    const vs = $("cat-vs");
+    if (e.key === "ArrowRight") { e.preventDefault(); if (vs.scrollLeft + vs.clientWidth >= vs.scrollWidth - 4) step(1); else vs.scrollBy({ left: vs.clientWidth }); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); if (vs.scrollLeft <= 4) step(-1); else vs.scrollBy({ left: -vs.clientWidth }); }
+  });
+  // 前・次の品：いまの品を記録してから開く
+  async function step(d) {
+    if (!E || E.isNew) return;
+    const i = ORDER.indexOf(E.x.id), j = i + d;
+    if (i < 0 || j < 0 || j >= ORDER.length) return;
+    if (await saveEdit(true)) edit(ORDER[j]);
+  }
+  $("cat-prev").addEventListener("click", () => step(-1));
+  $("cat-next").addEventListener("click", () => step(1));
+  $("f-next").addEventListener("click", () => step(1));
   function bandSel(v) {
     const c = CAT[$("f-cat").value];
     const box = $("f-bandbox");
@@ -287,16 +522,27 @@
     $("f-band").innerHTML = `<option value="">${esc(T.f_band_unk)}</option>` + c.b.map(b => `<option value="${esc(b.id)}"${b.id === v ? " selected" : ""}>${esc(b.g)}</option>`).join("");
     drawValue();
   }
-  function soldBox() { $("f-soldbox").hidden = $("f-st").value !== "sold"; }
+  function soldBox() { $("f-soldbox").hidden = $("f-st").value !== "sold"; $("f-askbox").hidden = $("f-dec").value !== "sell"; }
+  function drawDl(x) {
+    const a = Array.isArray(x.dl) ? x.dl : [];
+    $("f-dlbox").hidden = !a.length;
+    $("f-dl").innerHTML = a.slice().reverse().map(e => `<li><b>${esc(T.dec[e.s] || e.s)}</b>（${esc((T.ag[e.ag] || "").replace(/（.*$|\s*\(.*$/, ""))}）${e.d ? " " + esc(e.d) : ""}${e.by ? " · " + esc(e.by) : ""}${e.r ? `<br><small>${esc(e.r)}</small>` : ""}</li>`).join("");
+  }
   function drawValue() {
     const cid = $("f-cat").value, c = CAT[cid], bid = $("f-band").value;
-    const b = c ? bandOf({}, cid, bid) : null;
+    const ivory = isIvory(Object.fromEntries(["name", "notes", "marks", "boxi", "story", "prov", "condn", "maker"].map(k => [k, ($("f-" + k) || {}).value || ""])));
+    const b = c && !ivory ? bandOf({}, cid, bid) : null;
     let h = "";
-    if (b) {
-      h = `<b>${esc(rng(b.lo, b.hi))}</b> <span>${esc(fill(T.band_of, { cat: c.n, d: b.d }))}</span>`;
+    if (ivory) {
+      h = `${esc(T.ivory_band)} <a href="${esc(T.ivory_href)}">${esc(T.ivory_a)}</a>`;
+    } else if (b) {
+      h = `<span class="cat-fvh">${esc(T.band_h)}</span><br><b>${esc(rng(b.lo, b.hi))}</b> <span>${esc(fill(T.band_of, { cat: c.n, d: b.d }))}</span>`;
       if (b.whole) h += `<br><small>${esc(T.band_unknown_g)}</small>`;
       if (b.b && b.b.k !== "typical" && T.band_k[b.b.k]) h += `<br><small>${esc(T.band_k[b.b.k])}</small>`;
       if (b.b && b.b.tail) h += `<br><small>${esc(T.band_tail)}</small>`;
+      if (b.b && b.b.cp) h += `<br><small>${esc(T.band_cp1)}</small>`;
+      const cb = copyBand(cid);
+      if (cb && !(b.b && b.b.cp === 2)) h += `<br><small>${esc(fill(T.band_cp2, { r: cb }))}</small>`;
       h += `<br><small>${esc(T.disc)}</small>`;
     } else if (c) {
       const ex = bid && c.b.find(y => y.id === bid);
@@ -307,11 +553,32 @@
     const links = [];
     if (c) links.push(`<a href="${esc(c.href)}">${esc(T.item_link)}</a>`);
     links.push(`<a href="${esc(C.idh)}">${esc(T.id_link)}</a>`);
+    if (c && c.sp) links.push(spLink(E.x.id, cid));
     $("f-links").innerHTML = links.join(" · ");
   }
   $("f-cat").addEventListener("change", () => bandSel(""));
   $("f-band").addEventListener("change", drawValue);
+  ["name", "notes", "marks", "boxi", "story", "prov", "condn", "maker"].forEach(k => { const el = $("f-" + k); if (el) el.addEventListener("input", () => { if (IVORY.test(el.value) || $("f-value").querySelector("a[href$='restricted.html']")) drawValue(); }); });
   $("f-st").addEventListener("change", soldBox);
+  function decChips() { document.querySelectorAll(".cat-decb [data-dec]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dec === $("f-dec").value))); }
+  $("f-dec").addEventListener("change", () => { soldBox(); $("f-decd").value = today(); decChips(); });
+  // 決めたことのボタンは押すとすぐ保存（押す回数を減らす。画面は開いたまま。変えるのもボタン1つ）
+  document.querySelector(".cat-decb").addEventListener("click", async e => {
+    const b = e.target.closest("[data-dec]"); if (!b || !E || $("f-dec").value === b.dataset.dec) return;
+    const prevV = $("f-dec").value, prevDl = JSON.parse(JSON.stringify(E.x.dl || [])), prevOwn = E.dlOwn, id = E.x.id;
+    $("f-dec").value = b.dataset.dec; $("f-dec").dispatchEvent(new Event("change"));
+    if (E.isNew) return;   // 新しく書く品は「記録する」で
+    // 押し間違えても「取り消す」で前の決めたことと記録に戻せる（UX_PRINCIPLES 5-1。記録に押し間違いの行を残さない）
+    if (await autosave()) {
+      drawDl(E.x);
+      toast(fill(T.dec_saved, { d: T.dec[b.dataset.dec] }), async () => {
+        if (!E || E.x.id !== id) return;
+        $("f-dec").value = prevV; $("f-dec").dispatchEvent(new Event("change"));
+        E.x.dl = prevDl; E.dlOwn = prevOwn;
+        if (await autosave()) { drawDl(E.x); toast(T.undone); }
+      });
+    }
+  });
 
   function drawPhotos() {
     document.querySelectorAll(".cat-ph").forEach(box => {
@@ -333,42 +600,95 @@
       E.x.ph.push({ id, k: inp.dataset.kind }); E.added.push(id);
       msg("", "cat-phmsg");
     }
-    drawPhotos();
-    askPersist();
+    drawPhotos(); drawViewer();
+    askPersist(); autosaveSoon();
   }));
   $("cat-f").addEventListener("click", e => {
     const b = e.target.closest(".cat-phdel"); if (!b || !E) return;
-    E.x.ph = E.x.ph.filter(p => p.id !== b.dataset.id); E.removed.push(b.dataset.id); drawPhotos();
+    E.x.ph = E.x.ph.filter(p => p.id !== b.dataset.id); E.removed.push(b.dataset.id); drawPhotos(); drawViewer(); autosaveSoon();
   });
+  // 調べた結果と出典：行ごとに「分かったこと」と「出典のアドレス」
+  function drawRes(rs) {
+    $("f-res").innerHTML = rs.map((r, i) => `<li class="cat-resi"><label>${esc(T.res_t)}<textarea class="res-t" rows="2">${esc(r.t || "")}</textarea></label>` +
+      `<label>${esc(T.res_u)}<input class="res-u" type="url" inputmode="url" autocomplete="off" value="${esc(r.u || "")}"></label>` +
+      `<button type="button" class="ghost res-del" data-i="${i}">${esc(T.res_del)}</button></li>`).join("");
+  }
+  function readRes() {
+    let bad = false;
+    const rs = [...document.querySelectorAll("#f-res .cat-resi")].map(li => {
+      const t = li.querySelector(".res-t").value.trim().slice(0, 2000); let u = li.querySelector(".res-u").value.trim().slice(0, 600);
+      if (u && !/^https?:\/\/[^\s]+$/i.test(u)) { bad = true; u = ""; }
+      return { t, u };
+    }).filter(r => r.t || r.u);
+    return { rs, bad };
+  }
+  $("f-resadd").addEventListener("click", () => { const r = readRes().rs; r.push({ t: "", u: "" }); drawRes(r); const ts = document.querySelectorAll("#f-res .res-t"); ts[ts.length - 1].focus(); });
+  $("f-res").addEventListener("click", e => { const b = e.target.closest(".res-del"); if (!b) return; const lis = [...document.querySelectorAll("#f-res .cat-resi")]; lis[+b.dataset.i].remove(); drawRes(readRes().rs); });
   function readForm() {
     const x = E.x;
     F.forEach(k => { const el = $("f-" + k); if (el) x[k] = el.value.trim(); });
     Object.entries(FID).forEach(([f, k]) => { x[k] = $("f-" + f).value.trim(); });
-    ["h", "w", "d", "acqp", "soldp"].forEach(k => { x[k] = x[k] === "" ? "" : Math.max(0, Number(x[k]) || 0); });
+    ["h", "w", "d", "acqp", "soldp", "aprp", "askp"].forEach(k => { x[k] = x[k] === "" ? "" : Math.max(0, Number(x[k]) || 0); });
+    x.unk = [...document.querySelectorAll(".cat-unkc:checked")].map(c => c.dataset.f);
+    const r = readRes(); x.res = r.rs; E.resBad = r.bad;
+    // 決めたこと：前の記録と違えば、日付と頭文字つきで1行足す
+    const ne = { s: $("f-dec").value, ag: $("f-ag").value, r: $("f-decr").value.trim().slice(0, 500), d: $("f-decd").value || today(), by: $("f-decby").value.trim().slice(0, 3) };
+    const pe = decOf(x), dl = Array.isArray(x.dl) ? x.dl.slice() : [];
+    if (ne.s !== pe.s || ne.ag !== (pe.ag || "hold") || ne.r !== (pe.r || "") || (dl.length && ne.by !== (pe.by || ""))) { if (dl.length || ne.s !== "undecided" || ne.r) { if (E.dlOwn && dl.length) dl[dl.length - 1] = ne; else dl.push(ne); E.dlOwn = true; E.decNew = ne.s; } }
+    x.dl = dl;
     return x;
   }
-  $("cat-f").addEventListener("submit", async e => {
-    e.preventDefault();
-    if (!E) return;
+  // 記録する（stay：前・次の品へ移るときは一覧に戻らない）。記録できたら true
+  // 自動の保存（すでにある品だけ。書くのをやめて0.7秒後。決めたことのボタンはすぐ）
+  let asT = 0;
+  function autosaveSoon() { if (!E || E.isNew) return; clearTimeout(asT); asT = setTimeout(autosave, 700); }
+  async function autosave() {
+    clearTimeout(asT);
+    if (!E || E.isNew) return false;
     const x = readForm();
-    if (!x.name && !x.cat && !x.ph.length) { msg(T.need_one, "cat-phmsg"); $("f-name").focus(); return; }
+    if (!x.name) return false;
+    if (x.st === "sold") { const old = S.items.find(y => y.id === x.id); if (!old || old.st !== "sold" || !x.soldb) { const b = bandOf(x); x.soldb = b ? { lo: b.lo, hi: b.hi, d: b.d } : null; if (!x.soldd) x.soldd = today(); } } else x.soldb = null;
+    x.u = Date.now();
+    const idx = S.items.findIndex(y => y.id === x.id); if (idx < 0) return false;
+    const prev = S.items[idx];
+    S.items[idx] = JSON.parse(JSON.stringify(x));
+    if (!changed(0)) { S.items[idx] = prev; return false; }
+    for (const id of E.removed) { await phDel(id).catch(() => {}); forget(id); if (RS) RS.photoGone(id); }
+    E.removed = []; E.added = [];
+    if (E.decNew) { sig("catalog_decide", E.decNew); const by = decOf(x).by; if (by && by !== S.me) { S.me = by; persistLS(); } E.decNew = null; }
+    $("f-saved").textContent = "✓ " + T.saved_auto;
+    drawSum();
+    return true;
+  }
+  $("cat-f").addEventListener("input", autosaveSoon);
+  $("cat-f").addEventListener("change", autosaveSoon);
+  async function saveEdit(stay) {
+    if (!E) return false;
+    const x = readForm();
+    if (!x.name && !x.cat && !x.ph.length) { msg(T.need_one, "cat-phmsg"); $("f-name").focus(); return false; }
+    if (!x.name) x.name = autoName();
     const old = S.items.find(y => y.id === x.id);
     if (x.st === "sold" && (!old || old.st !== "sold" || !x.soldb)) { const b = bandOf(x); x.soldb = b ? { lo: b.lo, hi: b.hi, d: b.d } : null; if (!x.soldd) x.soldd = today(); }
     if (x.st !== "sold") { x.soldb = null; }
     x.u = Date.now(); if (!x.c) x.c = x.u;
     const idx = S.items.findIndex(y => y.id === x.id);
     if (idx >= 0) S.items[idx] = x; else S.items.push(x);
-    if (!changed(E.isNew ? 1 : 0)) { if (idx < 0) S.items.pop(); return; }
+    if (!changed(E.isNew ? 1 : 0)) { if (idx < 0) S.items.pop(); return false; }
     for (const id of E.removed) { await phDel(id).catch(() => {}); forget(id); if (RS) RS.photoGone(id); }
     if (RS && RS.editorClosed) RS.editorClosed();
     if (E.isNew) sig("catalog_add", x.cat || "unknown");
-    const was = E.isNew;
+    if (E.decNew) { sig("catalog_decide", E.decNew); const by = decOf(x).by; if (by && by !== S.me) { S.me = by; persistLS(); } }
+    const was = E.isNew, E0bad = E.resBad;
     E = null;
-    msg(fill(was ? T.saved_add : T.saved_edit, { n: nameOf(x) }));
+    msg(fill(was ? T.saved_add : T.saved_edit, { n: nameOf(x) }) + (E0bad ? " " + T.res_bad : ""));
     askPersist();
+    if (stay) return true;
     show("list");
     $("cat-sum-h").scrollIntoView({ block: "start" });
-  });
+    return true;
+  }
+  $("cat-f").addEventListener("submit", e => { e.preventDefault(); saveEdit(false); });
+  $("cat-undo").addEventListener("click", () => { const f = undoFn; undoFn = null; clearTimeout(toastT); $("cat-toast").hidden = true; if (f) f(); });
   async function cancelEdit() {
     if (E) for (const id of E.added) { await phDel(id).catch(() => {}); forget(id); }
     E = null; show(cur);
@@ -377,30 +697,32 @@
   $("f-del").addEventListener("click", async () => {
     if (!E) return;
     const x = S.items.find(y => y.id === E.x.id); if (!x) return;
-    if (!confirm(fill(T.del_q, { n: nameOf(x) }))) return;
+    const pos = S.items.indexOf(x), added = E.added.slice();
     S.items = S.items.filter(y => y !== x);
     changed(0);
-    for (const p of (x.ph || []).concat(E.added.map(id => ({ id })))) { await phDel(p.id).catch(() => {}); forget(p.id); if (RS) RS.photoGone(p.id); }
-    if (RS) RS.itemGone(x.id);
     E = null; show("list");
-    msg(fill(T.removed, { n: nameOf(x) }));
+    // 7秒のあいだは「取り消す」で戻せる。写真とアカウントの側は、そのあとで消す
+    let done = false;
+    const gone = async () => { if (done) return; done = true; for (const p of (x.ph || []).concat(added.map(id => ({ id })))) { await phDel(p.id).catch(() => {}); forget(p.id); if (RS) RS.photoGone(p.id); } if (RS) RS.itemGone(x.id); };
+    const undo = () => { if (done) return; done = true; S.items.splice(Math.min(pos, S.items.length), 0, x); changed(0); draw(); toast(T.undone); };
+    undo.expire = gone;
+    $("cat-msg").textContent = fill(T.removed, { n: nameOf(x) });
+    toast(fill(T.removed, { n: nameOf(x) }), undo);
+    addEventListener("pagehide", gone, { once: true });
   });
-  $("cat-addb").addEventListener("click", () => edit(null));
+  $("cat-addtxt").addEventListener("click", () => edit(null));
 
-  // ---------- 棒の図（内訳）：目安の幅の浮いた棒。1系列なので凡例なし。ポインター・キーで値、表でも同じ値 ----------
+  // ---------- 棒の図（内訳）：点数の横棒（値段の合計は出さない）。1系列なので凡例なし。ポインター・キーで値、表でも同じ値 ----------
   const tip = document.createElement("div"); tip.className = "cat-tip"; tip.hidden = true; tip.setAttribute("role", "status"); document.body.appendChild(tip);
   function nice(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
-  // 内訳の棒：HTML の横棒（名前と値は文字で上に。スマホでも 13px 以上）。左の端が下の合計、右の端が上の合計
-  function rangeChart(rows, label) {
-    const ranged = rows.filter(r => r.hi > 0);
-    if (!ranged.length) return `<p class="hint">${esc(T.mix_none)}</p>`;
-    const max = nice(Math.max(...ranged.map(r => r.hi)));
-    const pc = v => (100 * v / max).toFixed(2);
-    return `<figure class="cat-chart" role="group" aria-label="${esc(label)}"><ul class="cat-bars">` + ranged.map(r => {
-      const t = `${r.name}: ${rng(r.lo, r.hi)}（${nItems(r.n)}）`;
-      return `<li><div class="cat-bl"><span class="cat-bn">${esc(r.name)}</span><span class="cat-bv">${esc(rng(r.lo, r.hi))}${L === "ja" ? "・" : " · "}${esc(nItems(r.n))}</span></div>` +
-        `<div class="cat-bt cbar" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}"><span class="cb" style="left:${pc(r.lo)}%;width:max(6px,${(pc(r.hi) - pc(r.lo)).toFixed(2)}%)"></span></div></li>`;
-    }).join("") + `</ul><p class="cat-bax" aria-hidden="true"><span>${esc(yen(0))}</span><span>${esc(yen(max / 2))}</span><span>${esc(yen(max))}</span></p></figure>`;
+  function countChart(rows, label) {
+    if (!rows.length) return `<p class="hint">${esc(T.mix_none)}</p>`;
+    const max = Math.max(...rows.map(r => r.n));
+    return `<figure class="cat-chart" role="group" aria-label="${esc(label)}"><ul class="cat-bars">` + rows.map(r => {
+      const t = `${r.name}: ${nItems(r.n)}`;
+      return `<li><div class="cat-bl"><span class="cat-bn">${esc(r.name)}</span><span class="cat-bv">${esc(nItems(r.n))}</span></div>` +
+        `<div class="cat-bt cbar" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}"><span class="cb" style="left:0;width:max(6px,${(100 * r.n / max).toFixed(2)}%)"></span></div></li>`;
+    }).join("") + `</ul></figure>`;
   }
   function showTip(el, ev) {
     tip.textContent = el.dataset.tip; tip.hidden = false;
@@ -420,8 +742,8 @@
     const key = x => by === "cat" ? (x.cat || "") : by === "maker" ? (x.maker || "") : by === "period" ? (x.period || "") : (x.room || "");
     const lab = k => k === "" ? T.unset : by === "cat" ? catName(k) : by === "period" ? (PER[k] || k) : k;
     const m = new Map();
-    xs.forEach(x => { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
-    return [...m.entries()].map(([k, ys]) => Object.assign({ name: lab(k) }, sum(ys))).sort((a, b) => b.hi - a.hi || b.n - a.n);
+    xs.forEach(x => { const k = key(x); m.set(k, (m.get(k) || 0) + 1); });
+    return [...m.entries()].map(([k, n]) => ({ name: lab(k), n })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, L));
   }
   let mixBy = "cat";
   function drawMix() {
@@ -429,12 +751,8 @@
     const lab = (T.mix.find(m => m[0] === mixBy) || [])[1];
     const unset = gs.find(g => g.name === T.unset);
     const note = unset ? `<p class="hint cat-unset">${esc(fill(T.mix_unset, { k: lab, n: unset.n }))}</p>` : "";
-    $("cat-mix").innerHTML = rangeChart(gs.filter(g => g !== unset), `${T.mix_h}: ${lab}`) + note +
-      `<details class="cat-tdet"><summary>${esc(T.mix_table)}</summary>` + table([lab].concat(T.mix_cols.slice(1)), gs.map(g => [esc(g.name), g.n, g.hi ? esc(rng(g.lo, g.hi)) : "—", g.nob])) + `</details>`;
-    const top = xs.map(x => ({ x, b: bandOf(x) })).filter(o => o.b).sort((a, b) => b.b.hi - a.b.hi || b.b.lo - a.b.lo).slice(0, 10);
-    // 目安の高い10点：名前は横いっぱい、品目・幅・状態はその下の1行
-    $("cat-top").innerHTML = top.length ? `<ol class="cat-top10">` + top.map(o => `<li><button type="button" class="linkb cat-open" data-id="${esc(o.x.id)}">${esc(nameOf(o.x))}</button>` +
-      `<span class="cat-t10m">${esc(catName(o.x.cat))} · <b>${esc(rng(o.b.lo, o.b.hi))}</b> · ${esc(T.st[o.x.st || "keep"])}</span></li>`).join("") + `</ol>` : `<p class="hint">${esc(T.mix_none)}</p>`;
+    $("cat-mix").innerHTML = countChart(gs.filter(g => g !== unset), `${T.mix_h}: ${lab}`) + note +
+      `<details class="cat-tdet"><summary>${esc(T.mix_table)}</summary>` + table([lab].concat(T.mix_cols.slice(1)), gs.map(g => [esc(g.name), g.n])) + `</details>`;
   }
   $("cat-mixby").addEventListener("click", e => {
     const b = e.target.closest("[data-by]"); if (!b) return;
@@ -511,26 +829,24 @@
     if (s || d) { changed(0); drawWatch(); }
   });
 
+  // ---------- 売るときの写真（scripts/antique_sellphoto.py。撮れた印は sellphoto.html が localStorage「tb_sellphoto」に品ごとに置く。送らない） ----------
+  function spDone(id) { try { const o = JSON.parse(localStorage.getItem("tb_sellphoto") || "{}"); return Object.keys(((o || {})["c:" + id] || {}).s || {}).length; } catch (e) { return 0; } }
+  function spLink(id, cid) {
+    const c = CAT[cid]; if (!c || !c.sp) return "";
+    return `<a class="cat-sp" href="${esc(c.sp)}&amp;c=${encodeURIComponent(id)}">${esc(fill(T.sp_link, { n: Math.min(spDone(id), c.spn), t: c.spn }))}</a>`;
+  }
+
   // ---------- 売る・相続 ----------
   const cmpTxt = (v, b) => !b ? T.cmp_nob : v < b.lo ? T.cmp_below : v > b.hi ? T.cmp_above : T.cmp_in;
   const openB = x => `<button type="button" class="linkb cat-open" data-id="${esc(x.id)}">${esc(nameOf(x))}</button>`;
   function drawSell() {
-    const cand = S.items.filter(x => x.st === "consider");
-    $("cat-cand").innerHTML = cand.length ? table(T.top_cols, cand.map(x => [openB(x), esc(catName(x.cat)), esc(bandText(x)), esc(T.st.consider)])) : `<p class="hint">${esc(T.sell_none)}</p>`;
+    const cand = S.items.filter(x => !GONE.has(x.st || "keep") && decOf(x).s === "sell");
+    $("cat-cand").innerHTML = cand.length ? table(T.cand_cols, cand.map(x => [openB(x) + (spLink(x.id, x.cat) ? "<br><small>" + spLink(x.id, x.cat) + "</small>" : ""), esc(catName(x.cat)), esc(bandText(x)) + (ownPrices(x) ? `<br><small>${esc(ownPrices(x))}</small>` : ""), esc(decLabel(x))])) : `<p class="hint">${esc(T.sell_none)}</p>`;
     const sold = S.items.filter(x => x.st === "sold");
     $("cat-real").innerHTML = sold.length ? table(T.real_cols, sold.map(x => {
       const b = x.soldb || bandOf(x), v = Number(x.soldp);
       return [openB(x), esc(x.soldd || ""), x.soldp !== "" && x.soldp != null ? esc(yen(v)) : "—", b ? esc(rng(b.lo, b.hi)) + (b.d ? ` <small>${esc(b.d)}</small>` : "") : "—", x.soldp !== "" && x.soldp != null ? esc(cmpTxt(v, b)) : "—"];
     })) : `<p class="hint">${esc(T.real_none)}</p>`;
-    const acq = S.items.filter(x => x.acqp !== "" && x.acqp != null && Number(x.acqp) > 0);
-    $("cat-acq").innerHTML = acq.length ? table(T.acq_cols, acq.map(x => {
-      const b = bandOf(x), v = Number(x.acqp);
-      return [openB(x), esc(yen(v)), b ? esc(rng(b.lo, b.hi)) : "—", esc(!b ? T.cmp_nob : b.lo > v ? T.acq_hi : b.hi < v ? T.acq_lo : T.acq_in)];
-    })) : `<p class="hint">${esc(T.acq_none)}</p>`;
-    const hs = new Map();
-    active().forEach(x => { const k = x.heir || ""; if (!hs.has(k)) hs.set(k, []); hs.get(k).push(x); });
-    const rows = [...hs.entries()].map(([k, ys]) => { const s = sum(ys); return [esc(k || T.heir_unset), s.n, s.hi ? esc(rng(s.lo, s.hi)) : "—", s.nob]; });
-    $("cat-heir").innerHTML = rows.length ? table(T.heir_cols, rows) : "";
   }
 
   // ---------- 控え（書き出し・共有・読み込み＝足し合わせ） ----------
@@ -547,7 +863,7 @@
       const r = await phGet(p.id).catch(() => null);
       if (r && r.full) ph[p.id] = await b64(r.full);
     }
-    const data = { format: "tomobako-mokuroku", v: 1, site: "antique", at: new Date().toISOString(), items: S.items, watch: S.watch, ph };
+    const data = { format: "tomobako-mokuroku", v: 1, site: "antique", at: new Date().toISOString(), items: S.items, watch: S.watch, opt: S.opt, ph };
     const text = JSON.stringify(data);
     const name = `tomobako-mokuroku-${today().replace(/-/g, "")}.json`;
     return { file: new File([text], name, { type: "application/json" }), n: S.items.length, mb: (text.length / 1048576).toFixed(1) };
@@ -579,6 +895,7 @@
     for (const inc of data.items) {
       if (!inc || !inc.id) continue;
       inc.ph = Array.isArray(inc.ph) ? inc.ph.filter(p => p && p.id) : [];
+      mig(inc);
       const i = S.items.findIndex(y => y.id === inc.id), cur0 = i >= 0 ? S.items[i] : null;
       if (cur0 && (inc.u || 0) <= (cur0.u || 0)) { s++; continue; }
       for (const p of inc.ph) {
@@ -634,37 +951,52 @@
   // ---------- 印刷 ----------
   const sizeTxt = x => [x.h && `${T.f_h} ${x.h}`, x.w && `${T.f_w} ${x.w}`, x.d && `${T.f_d} ${x.d}`].filter(Boolean).join(" × ") + (x.h || x.w || x.d ? " cm" : "");
   const COND = Object.fromEntries(T.cond);
+  // カルテの値：空で「分からない」に印があれば「分からない」
+  const kv = (x, k) => x[k] || ((x.unk || []).includes(k) ? T.unk : "");
+  const resTxt = x => (x.res || []).map(r => [r.t, r.u].filter(Boolean).join(" — ")).join("\n");
   function printMode(cls) {
     document.body.classList.add(cls);
     const off = () => { document.body.classList.remove(cls); window.removeEventListener("afterprint", off); };
     window.addEventListener("afterprint", off);
     setTimeout(() => window.print(), 300);
   }
-  $("cat-printall").addEventListener("click", async () => {
-    const s = sum(active());
+  // 家族向けの紙の目安の欄：設定で出さない品は「—」。出す品は本物の場合の目安と、本人が入れた額
+  const famBand = x => famPrice(x) ? [bandOf(x) ? bandText(x) : "", ownPrices(x)].filter(Boolean).join(" / ") || T.noband : "—";
+  // 目的ごとの紙（どれも合計は出さない）：家族の話し合い用・相談・鑑定の資料用（値段なし）・引っ越し・保険用
+  const cell = v => `<td class="cat-pre">${esc(v || "")}</td>`;
+  async function printPurpose(k) {
+    $("cat-ph2").textContent = `${T.p_h}（${T.px[k]}）`;
     $("cat-pdate").textContent = fill(T.p_date, { d: dstr(Date.now()) });
-    $("cat-psum").textContent = `${T.sum_h}：${s.n - s.nob > 0 ? rng(s.lo, s.hi) : T.sum_none} · ${nItems(s.n)}${s.nob ? " · " + fill(T.noband_n, { n: s.nob }) : ""}`;
+    const live = k === "move" ? S.items.filter(x => fkey(x) !== "gone") : S.items;
+    $("cat-psum").textContent = `${nItems(live.length)}` + (k === "consult" ? ` · ${T.px_consult_note}` : ` · ${T.disc}`);
+    $("cat-phead").innerHTML = T.px_cols[k].map(c => `<th>${esc(c)}</th>`).join("");
     const rows = [];
-    for (const x of S.items) {
-      const p = (x.ph || [])[0], u = p ? await thumbURL(p.id) : "";
-      rows.push(`<tr><td>${u ? `<img src="${u}" alt="" width="56" height="56">` : ""}</td><td>${esc(nameOf(x))}</td><td>${esc([catName(x.cat), x.maker].filter(Boolean).join(" / "))}</td>` +
-        `<td>${esc([sizeTxt(x), COND[x.cond || ""] && x.cond ? COND[x.cond] : ""].filter(Boolean).join(" / "))}</td><td>${esc(x.room || "")}</td><td>${esc(bandText(x))}</td><td>${esc(T.st[x.st || "keep"])}</td></tr>`);
+    for (const x of live) {
+      const phs = (x.ph || []).slice(0, k === "consult" ? 3 : 1), us = [];
+      for (const p of phs) { const u = await thumbURL(p.id); if (u) us.push(u); }
+      const im = `<td>${us.map(u => `<img src="${u}" alt="" width="56" height="56">`).join("")}</td>`;
+      const dc = decOf(x), sz = sizeTxt(x), cd = x.cond && COND[x.cond] ? COND[x.cond] : "";
+      const r = k === "talk" ? [decLabel(x), dc.s === "undecided" ? "" : (T.ag[dc.ag || "hold"] || ""), wishOf(x).length ? wishTxt(x, S.opt.wn !== false) : "", famBand(x), x.story ? (x.story.length > 140 ? x.story.slice(0, 140) + "…" : x.story) : ""]
+        : k === "consult" ? [[catName(x.cat), makerName(x)].filter(Boolean).join(" / "), [x.marks, x.boxi].filter(Boolean).join(" / "), [x.prov, x.acqs ? `${T.f_acqs}：${x.acqs}` : "", x.acqm ? `${T.f_acqm}：${x.acqm}` : ""].filter(Boolean).join("\n"), [sz, cd, x.condn].filter(Boolean).join(" / ")]
+        : [x.room, x.bx, sz, [cd, x.condn].filter(Boolean).join(" / "), famBand(x)];
+      rows.push(`<tr>${im}${cell(nameOf(x))}${r.map(cell).join("")}</tr>`);
     }
     $("cat-pbody").innerHTML = rows.join("");
-    sig("catalog_print", "all");
+    $("cat-pfoot").innerHTML = k === "talk" ? `<h3>${esc(T.px_links_h)}</h3><p>${esc(T.px_links_note)}</p><ul>${T.px_links.map(([n, u]) => `<li>${esc(n)}<br><small>${esc(u)}</small></li>`).join("")}</ul><p>${esc(T.w_note)}</p>` : "";
+    sig("catalog_print", k);
     printMode("p-all");
-  });
+  }
+  document.querySelectorAll(".cat-px").forEach(u => u.addEventListener("click", e => { const b = e.target.closest("[data-px]"); if (b) printPurpose(b.dataset.px); }));   // 家族の画面と「控え・印刷」の画面の両方
   $("f-print").addEventListener("click", async () => {
     if (!E) return;
-    const x = readForm(), b = bandOf(x), R = T.m_rows;
-    const rows = [["cat", catName(x.cat)], ["band", x.band && CAT[x.cat] ? (CAT[x.cat].b.find(y => y.id === x.band) || {}).g : ""], ["maker", x.maker], ["marks", x.marks], ["size", sizeTxt(x)],
-      ["cond", [x.cond ? COND[x.cond] : "", x.condn].filter(Boolean).join(" / ")], ["period", x.period ? PER[x.period] : ""], ["prov", x.prov], ["room", x.room],
-      ["acq", [x.acqd, x.acqp ? yen(Number(x.acqp)) : ""].filter(Boolean).join(" / ")], ["notes", x.notes],
-      ["value", b ? `${rng(b.lo, b.hi)}（${fill(T.band_of, { cat: catName(x.cat), d: b.d })}）` : T.noband]].filter(r => r[1]);
+    const x = readForm(), R = T.m_rows;
+    const rows = [["cat", catName(x.cat)], ["band", x.band && CAT[x.cat] ? (CAT[x.cat].b.find(y => y.id === x.band) || {}).g : ""], ["maker", kv(x, "maker")], ["marks", kv(x, "marks")], ["boxi", kv(x, "boxi")], ["size", sizeTxt(x)],
+      ["cond", [x.cond ? COND[x.cond] : "", x.condn].filter(Boolean).join(" / ")], ["period", x.period ? PER[x.period] : ""], ["prov", kv(x, "prov")], ["story", kv(x, "story")], ["res", resTxt(x)], ["room", x.room],
+      ["notes", x.notes]].filter(r => r[1]);
     const imgs = [];
     for (const p of x.ph) { const u = await fullURL(p.id); if (u) imgs.push(`<figure><img src="${u}" alt=""><figcaption>${esc((T.ph_kinds.find(k => k[0] === p.k) || [, ""])[1])}</figcaption></figure>`); }
     $("cat-pm").innerHTML = `<h3>${esc(nameOf(x))}</h3><div class="cat-pmimgs">${imgs.join("")}</div>` +
-      `<table class="cat-ptab">${rows.map(r => `<tr><th>${esc(R[r[0]])}</th><td>${esc(r[1])}</td></tr>`).join("")}</table><p>${esc(T.disc)}</p>`;
+      `<table class="cat-ptab">${rows.map(r => `<tr><th>${esc(R[r[0]])}</th><td class="cat-pre">${esc(r[1])}</td></tr>`).join("")}</table><p>${esc(T.m_noprice)}</p>`;
     sig("catalog_print", "item");
     printMode("p-memo");
   });
@@ -695,10 +1027,16 @@
   const ios = /iP(?:hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
   $("cat-ios").hidden = !(ios && !standalone);
+  if (C.sync && C.sync.on && T.first_sync) { const fp = $("cat-first").querySelector("p"), tn = fp && fp.firstChild; if (tn && tn.nodeType === 3) tn.textContent = T.first_sync + " "; }   // アカウントに保存できるときは「端末の中だけ」と言い切らない
   if (!S.seen) {
     $("cat-first").hidden = false;
     if (ios && !standalone) $("cat-first").insertAdjacentHTML("beforeend", `<p>${esc(T.ios)}</p>`);
   }
+  // 続きから：前に開いた品へ1回で戻る（開き直したときだけ）
+  { const lx = S.last && S.items.find(x => x.id === S.last);
+    if (lx && S.items.length > 1) { $("cat-resumeb").textContent = fill(T.resume, { n: nameOf(lx) }); $("cat-resume").hidden = false; }
+    $("cat-resumeb").addEventListener("click", () => { $("cat-resume").hidden = true; if (S.items.some(x => x.id === S.last)) edit(S.last); }); }
+  $("cat-sumb").addEventListener("click", () => { const o = $("cat-sumd").hidden; $("cat-sumd").hidden = !o; $("cat-sumb").setAttribute("aria-expanded", String(o)); });
   $("cat-first-ok").addEventListener("click", () => { S.seen = true; persistLS(); $("cat-first").hidden = true; if (wantAcct) toAcct(); });
   let wantAcct = false;
   const toAcct = () => { const b = document.querySelector("#cat-syncui [data-rs=create]") || $("cat-acct"); if (b) b.scrollIntoView({ block: "center" }); };
@@ -708,16 +1046,17 @@
   const DEC_NAMES = { "残す": "keep", "売る": "sell", "譲る": "give", "Keep": "keep", "Sell": "sell", "Give": "give", "保留": "keep", "出售": "sell", "轉讓": "give", "转让": "give" };
   async function fromOld(list) {
     const done = new Set(S.migrated.map(String));
-    const map = { keep: "keep", sell: "consider", give: "keep" };
+    const map = { keep: "keep", sell: "keep", give: "keep" };
     let n = 0, dup = 0;
     for (const o of list) {
       if (!o || typeof o !== "object" || !o.n) continue;
       const key = o.t ? String(o.t) : "imp|" + [o.n, o.id, o.mk, o.m].join("|");
       if (done.has(key)) { dup++; continue; }
       const room = String(o.r || ""), dec = DEC_NAMES[o.d] || o.d;
-      const x = { id: "m" + rid(), c: Date.now(), u: Date.now(), name: String(o.n).slice(0, 200), cat: CAT[o.id] ? o.id : "", maker: String(o.mk || (o.mid && MK[o.mid] ? MK[o.mid].n : "")).slice(0, 200),
+      const x = { id: "m" + rid(), mv: MV, c: Date.now(), u: Date.now(), name: String(o.n).slice(0, 200), cat: CAT[o.id] ? o.id : "", maker: String(o.mk || (o.mid && MK[o.mid] ? MK[o.mid].n : "")).slice(0, 200),
         room: room ? ((C.rooms && C.rooms[room]) || room).slice(0, 60) : "", notes: [String(o.m || "").slice(0, 500), dec === "give" ? T.st.gave + "?" : ""].filter(Boolean).join(" / "), st: map[dec] || "keep", ph: [] };
-      if (typeof o.th === "string") { const bl = unb64(o.th); if (bl) { const id = "p" + rid(); try { await phPut({ id, full: bl, thumb: bl }); x.ph.push({ id, k: "front" }); } catch (e) { /* 写真なしで取り込む */ } } }
+      if (dec === "sell" || dec === "give") x.dl = [{ s: dec, ag: "hold", r: "", d: today(), by: "" }];
+      if (typeof o.th === "string") { const bl = unb64(o.th); if (bl) { const id = "p" + rid(); try { await phPut({ id, full: bl, thumb: bl }); x.ph.push({ id, k: "whole" }); } catch (e) { /* 写真なしで取り込む */ } } }
       S.items.push(x); S.migrated.push(key); done.add(key); n++;
     }
     if (n) changed(n);
@@ -752,10 +1091,22 @@
 
 
   // ---------- 来た文脈を引き継ぐ（#add=<品目>&maker=…&name=…&marks=…&h=…&w=…&notes=…） ----------
+  // 買った品として加える（en/check.html・ja/first.html から：catalog.html?add=acquired&type=kutani&price=4500&words=…&venue=flea&checks=…。# の後ろでも可）
   function fromHash() {
-    const h = location.hash.slice(1);
-    if (!/^add/.test(h)) return;
+    const qs = new URLSearchParams(location.search);
+    const h = qs.get("add") === "acquired" ? location.search.slice(1) : location.hash.slice(1);
+    if (!/(^|&)add=/.test(h)) return;
     const p = new URLSearchParams(h);
+    if (p.get("add") === "acquired") {
+      const ty = p.get("type") || "", pr = Number(p.get("price")), vs = new Set(T.acqv.map(v => v[0]).filter(Boolean));
+      const preset = { acq: 1, cat: CAT[ty] ? ty : "", name: (p.get("name") || (CAT[ty] ? CAT[ty].n : "")).slice(0, 120), acqd: today(), acqp: pr > 0 && pr < 1e9 ? Math.round(pr) : "",
+        acqs: (p.get("words") || "").slice(0, 2000), acqv: vs.has(p.get("venue")) ? p.get("venue") : "", acqc: (p.get("checks") || "").slice(0, 1000) };
+      history.replaceState(null, "", location.pathname);
+      sig("catalog_from", "acquired");
+      edit(null, preset);
+      msg(T.acq_added, "cat-phmsg");
+      return;
+    }
     const preset = { cat: CAT[p.get("add")] ? p.get("add") : "", maker: p.get("maker") || "", name: p.get("name") || "", marks: p.get("marks") || "", h: p.get("h") || "", w: p.get("w") || "", notes: p.get("notes") || "" };
     if (p.get("mid") && MK[p.get("mid")]) preset.maker = MK[p.get("mid")].n;
     history.replaceState(null, "", location.pathname + location.search);
@@ -766,15 +1117,88 @@
   function draw() {
     drawSum();
     if (cur === "list") drawList();
-    if (cur === "mix") drawMix();
-    if (cur === "hist") drawHist();
-    if (cur === "sell") drawSell();
+    if (cur === "bk") drawMix();
+    if (cur === "sell") { drawSell(); drawHist(); }
+    if (cur === "fam") drawWish();
   }
 
+  // ---------- 形見分けの希望（wish.js と同じ形のリンク。品の名前だけ・写真なし） ----------
+  const WK = x => x.wk || String(x.id).slice(-6);
+  const MKS = { 3: "◎", 2: "○", 1: "△" };
+  const wishOf = x => Object.entries(x.wish || {}).filter(([, v]) => v >= 1 && v <= 3);
+  const wishCnt = x => [3, 2, 1].map(v => wishOf(x).filter(w => w[1] === v).length);
+  // 話し合いが必要な品：2人以上が ◎ か ○
+  // 話し合いが要る品：2人以上が ◎○、または「売る」と決めた品に ◎○ が届いた（売る前に気づけるように）
+  const needTalk = x => { const n = wishOf(x).filter(w => w[1] >= 2).length; return n >= 2 || (n >= 1 && fkey(x) === "sell"); };
+  const wishTxt = (x, names) => names ? wishOf(x).sort((a, b) => b[1] - a[1]).map(([w, v]) => `${w}${MKS[v]}`).join("　") : fill(T.w_n, (c => ({ a: c[0], b: c[1], c: c[2] }))(wishCnt(x)));
+  function wishLink() {
+    const live = S.items.filter(x => fkey(x) !== "gone");
+    // 短い番号が重なる品は、長い番号（品の id）に切りかえて残す（返事が別の品に付かないように）
+    const seen = new Map(); let fixed = false;
+    S.items.forEach(x => { const k = WK(x); if (seen.has(k)) { x.wk = x.id; fixed = true; } else seen.set(k, x); });
+    if (fixed) changed(0);
+    const o = { i: live.map(x => [WK(x), nameOf(x), famPrice(x) && bandOf(x) ? `${T.band_s}${L === "en" ? ": " : "："}${bandText(x)}` : ""]), w: {} };
+    if (S.opt.wn !== false) {
+      live.forEach(x => wishOf(x).forEach(([w, v]) => { (o.w[w] = o.w[w] || {})[WK(x)] = v; }));
+    } else {
+      o.a = {}; live.forEach(x => { if (wishOf(x).length) o.a[WK(x)] = wishCnt(x); });
+    }
+    return new URL("wish.html", location.href).href.split("#")[0] + "#" + window.TBWish.enc(o);
+  }
+  function wishTile(x) {
+    const p = (x.ph || [])[0];
+    return `<li class="cat-it"><button type="button" class="cat-open" data-id="${esc(x.id)}">${p ? `<span class="cat-th"><img data-ph="${esc(p.id)}" alt="" width="160" height="160"></span>` : `<span class="cat-th cat-thn">${CAM}</span>`}` +
+      `<span class="cat-tx"><b>${esc(nameOf(x))}</b><span class="cat-wm">${esc(wishTxt(x, true))}</span></span><span class="cat-stl">${esc(decLabel(x))}</span></button></li>`;
+  }
+  function drawWish() {
+    const talk = S.items.filter(x => fkey(x) !== "gone" && needTalk(x)), any = S.items.filter(x => wishOf(x).length);
+    $("cat-wtalk").innerHTML = talk.length ? `<ul class="cat-list mode-grid">${talk.map(wishTile).join("")}</ul>` : `<p class="cat-none">${esc(T.w_talk_none)}</p>`;
+    $("cat-wall").innerHTML = any.length ? `<ul class="cat-wl">${any.map(x => `<li><button type="button" class="linkb cat-open" data-id="${esc(x.id)}">${esc(nameOf(x))}</button> <span>${esc(wishTxt(x, true))}</span></li>`).join("")}</ul>` : `<p class="cat-none">${esc(T.w_all_none)}</p>`;
+    fillThumbs($("cat-wtalk"));
+    $("cat-wsend").disabled = !S.items.length;
+    if (!S.items.length) $("cat-wmsg").textContent = T.w_none;
+  }
+  ["cat-wtalk", "cat-wall"].forEach(i => $(i).addEventListener("click", e => { const b = e.target.closest(".cat-open"); if (b) { show("list"); edit(b.dataset.id); } }));
+  $("cat-wsend").addEventListener("click", async () => {
+    if (!S.items.length) { msg(T.w_none, "cat-wmsg"); return; }
+    const url = wishLink(), text = fill(T.w_text, { n: S.items.filter(x => fkey(x) !== "gone").length });
+    $("cat-wurl").value = url; $("cat-wout").hidden = false;
+    sig("wish_send", "owner");
+    if (navigator.share) { try { await navigator.share({ text, url }); msg(T.w_shared, "cat-wmsg"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); msg(T.w_copied, "cat-wmsg"); } catch (e) { $("cat-wurl").select(); msg(T.w_copied, "cat-wmsg"); }
+  });
+  $("cat-wcopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("cat-wurl").value); } catch (e) { $("cat-wurl").select(); } msg(T.w_copied, "cat-wmsg"); });
+  $("cat-wmerge").addEventListener("click", () => {
+    const d = window.TBWish.dec($("cat-wpaste").value.trim());
+    if (!d) { msg(T.w_bad, "cat-wmsg"); return; }
+    const r = window.TBWish.mergeInto(S, d);
+    if (!r.k) { msg(T.w_nomatch, "cat-wmsg"); return; }
+    sig("wish_merge", "catalog");
+    $("cat-wpaste").value = "";
+    changed(0); draw(); msg(fill(T.w_merged, r), "cat-wmsg");
+  });
+  $("cat-wn").addEventListener("change", e => { S.opt.wn = !!e.target.checked; S.optU = Date.now(); changed(0); msg(T.fam_saved, "cat-wmsg"); });
+
   // ---------- アカウントの保存（reed-sync.js。設定で有効なときだけ） ----------
-  RS = window.ReedSync && C.sync && C.sync.on ? window.ReedSync.attach({
-    site: C.sync.site, api: C.sync.api, rp: C.sync.rp, t: T, el: $("cat-syncui"), status: $("cat-sync"), badge: $("cat-sst"),
-    getState: () => S, setState: s => { S = s; persistLS(); draw(); },
+  // 同期が on のとき：はじめの画面（アカウントが先。品が1つも無く、アカウントなしを選んでいないとき。中身は reed-sync）と、
+  // アカウントを作る前の注意（cat-sst）の下の「顔認証・指紋でアカウントを作る」（押すと「控え」のアカウントの欄の作るボタンへ）。off の公開のページには何も足さない
+  const SYNC = !!(window.ReedSync && C.sync && C.sync.on);
+  const GATE = SYNC ? document.createElement("section") : null, CTA = SYNC ? document.createElement("p") : null;
+  if (SYNC) {
+    GATE.className = "rs-gate cat-gate noprint"; GATE.id = "cat-gate"; GATE.hidden = true;
+    document.querySelector(".cat-hero").after(GATE);
+    CTA.className = "cat-scap noprint"; CTA.id = "cat-sca"; CTA.hidden = true; CTA.innerHTML = '<button type="button" class="btn"></button>';
+    document.querySelector(".cat-sum .cat-acts").after(CTA);   // 押すと「新規登録／ログイン」の画面（reed-sync）
+  }
+  RS = SYNC ? window.ReedSync.attach({
+    gate: GATE, isEmpty: () => !S.items.length, itemCount: () => S.items.length,
+    onGate: on => { if (!on && RS && RS.account() && !S.seen) { S.seen = true; persistLS(); $("cat-first").hidden = true; } },   // はじめの画面から作った人には「端末の中」の説明は要らない
+    onSkip: () => { if (!E) show("list"); window.scrollTo(0, 0); },   // 品を加える途中（#add= から来た）なら、その続きへ
+    site: C.sync.site, api: C.sync.api, rp: C.sync.rp, t: T, el: $("cat-syncui"), status: $("cat-sync"), badge: $("cat-sst"), cta: CTA,
+    // 右上の「ログイン」：「English」と並べる（同期が on のときだけ。off の公開のページの見出しは変えない）
+    headerAt: () => { const lg = document.querySelector(".tb-head .lang"); if (!lg) return null; const w = document.createElement("div"); w.className = "cat-hdr"; lg.before(w); w.appendChild(lg); document.body.classList.add("cat-hdr-on"); return lg; },
+    panel: k => { show("bk"); setTimeout(() => { const a = k === "fam" ? document.querySelector("#cat-syncui h4") || $("cat-acct") : $("cat-acct"); if (a) a.scrollIntoView({ block: "start" }); }, 60); },
+    getState: () => S, setState: s => { S = s; (S.items || []).forEach(mig); S.opt = Object.assign({ fp: true, wn: true }, S.opt || {}); persistLS(); draw(); },
     photoGet: id => phGet(id), photoPut: rec => phPut(rec).then(() => forget(rec.id)), photoIds: () => S.items.flatMap(x => (x.ph || []).map(p => p.id)),
     makeThumb: async bl => { const im = await decode(bl); const t = await shrink(im, 320, 0.72); if (im.close) im.close(); return t; },
     reveal: () => { wantAcct = true; show("bk"); setTimeout(toAcct, 400); },   // 家族のリンクを開いたがアカウントが無い：作る・開くのボタンを見せる
@@ -782,11 +1206,12 @@
     catName: id => catName(id), bandName: (cat, b) => { const c = CAT[cat]; const x = c && (c.b || []).find(y => y.id === b); return x ? x.g : ""; }
   }) : null;
   if (RS) $("cat-sst").addEventListener("click", () => { show("bk"); const a = $("cat-acct"); if (a) a.scrollIntoView({ block: "start" }); });
-  window.TBCatalog = { state: () => S, merge, exportFile, bandOf, sum: () => sum(active()), reload: () => { S = load(); draw(); } };   // 試験（tools/qa_scenarios.js）と同期の層が使う
+  $("cat-fp").addEventListener("change", e => { S.opt.fp = !!e.target.checked; S.optU = Date.now(); changed(0); msg(T.fam_saved, "cat-bkmsg"); });
+  window.TBCatalog = { state: () => S, save: () => { changed(0); draw(); }, merge, exportFile, bandOf, reload: () => { S = load(); draw(); } };   // 試験（tools/qa_scenarios.js）と同期の層が使う
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register(C.sw, { scope: "./catalog" }).catch(() => { /* 使えなくても目録は動く */ });
   }
-  migrate().then(() => { draw(); fromHash(); persistState(); });
+  migrate().then(() => { draw(); if (RS) RS.gate(); fromHash(); persistState(); });
   sig("catalog_open", L);
 })();
