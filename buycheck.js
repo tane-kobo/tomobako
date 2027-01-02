@@ -1,4 +1,45 @@
-// scripts/antique_buycheck.py が data/design/antique-buycheck.js から写す（手で直さない）
+// scripts/antique_buycheck.py が data/design/antique-mine.js と antique-buycheck.js から写す（手で直さない）
+/* TOMOBAKO「この出品を確かめる」（ja/en check.html）と、わが家の目録をつなぐ小さな部品（scripts/antique_buycheck.py が buycheck.js・buycheck-ja.js の前に写す）。
+   2027-01-01 コレクター向け：
+   - 似た品をお持ちです：目録（この端末の tb_catalog_v1）に、品の種類が同じで、作家の名前が出品の文に出てくる品があれば知らせる（買い過ぎ・重複の防止）。
+     種類だけ同じなら、目立たない1行で点数だけ。本物かどうか・値段は言わない。目録の中身はどこにも送らない。
+   - 確かめを保存：押したときだけ、品の種類・先に確かめる3点・出品の文のはじめ（300字まで）・メモを、この端末の tb_int_v1 に入れる。
+     目録のページを開くと、アカウントがあれば「自分だけの箱」（private・持ち主の鍵で暗号）に入り、別の端末にも出る。家族の目録には入れない。 */
+window.TBMine = (() => {
+  "use strict";
+  const norm = s => String(s || "").replace(/[\s\u3000・（）()「」]/g, "").toLowerCase();
+  function items() {
+    try { return ((JSON.parse(localStorage.getItem("tb_catalog_v1") || "{}").items) || []).filter(x => !["sold", "gave", "disposed"].includes(x.st || "keep")); } catch (e) { return []; }
+  }
+  // 種類（品目の id）が同じで、作家の名前（2字以上）が出品の文にある品。names は出品の文
+  function similar(type, text) {
+    if (!type) return { strong: [], same: 0 };
+    const t = norm(text), xs = items().filter(x => x.cat === type);
+    const strong = xs.filter(x => { const m = norm(x.maker); return m.length >= 2 && t.includes(m); });
+    return { strong, same: xs.length };
+  }
+  const IK = "tb_int_v1";
+  function save(rec) {
+    let st; try { st = JSON.parse(localStorage.getItem(IK)) || {}; } catch (e) { st = {}; }
+    st.items = st.items || {};
+    const now = Date.now(), id = "c:" + now.toString(36);
+    st.items[id] = { id, u: now, v: Object.assign({ at: now }, rec) };
+    try { localStorage.setItem(IK, JSON.stringify(st)); return id; } catch (e) { return ""; }
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // 出品の結果の上に出す箱（strong があるときだけ）と、種類だけ同じときの1行
+  function box(type, text, L, up) {
+    const s = similar(type, text), cat = `${up}${L === "ja" ? "ja" : "en"}/catalog.html`;
+    if (s.strong.length) {
+      const names = s.strong.slice(0, 3).map(x => x.name || x.maker).map(esc).join(L === "ja" ? "・" : ", ");
+      return `<p class="bc-mine" role="note"><b>${L === "ja" ? "似た品をお持ちです：" : "You already own something similar: "}</b>${names}${s.strong.length > 3 ? (L === "ja" ? ` ほか${s.strong.length - 3}点` : ` and ${s.strong.length - 3} more`) : ""}`
+        + `<br><small>${L === "ja" ? "作家と品の種類が、わが家の目録の品と同じです。" : "Same maker and item type as pieces in your family catalogue."} <a href="${cat}">${L === "ja" ? "目録で見る" : "See them in your catalogue"}</a></small></p>`;
+    }
+    if (s.same) return `<p class="bc-mine2"><a href="${cat}">${L === "ja" ? `同じ種類の品が、わが家の目録に${s.same}点あります` : `Your family catalogue has ${s.same} piece${s.same > 1 ? "s" : ""} of this type`}</a></p>`;
+    return "";
+  }
+  return { items, similar, save, box };
+})();
 /* TOMOBAKO「この出品を確かめる」（en/check.html。scripts/antique_buycheck.py が buycheck.js に写す）。
    貼った文と値段は、この端末の中で使うだけで送らない・保存しない。鑑定はしない（値段の幅は「本物なら」の条件つき）。
    使う辞書：words-data.js の GLOSSARY（px: "block" は代行で買えない言葉）と words-cats.js の CAT_TERMS。
@@ -70,6 +111,21 @@
     return { ja, en };
   }
 
+
+  // 確かめを保存（押したときだけ。目録のページを開くと、アカウントがあれば自分だけの箱へ）・似た品をお持ちです（scripts/antique_buycheck.py が前に写す antique-mine.js）
+  const M = window.TBMine;
+  let rec = null;
+  const plain = s => { const d = document.createElement("div"); d.innerHTML = s; return d.textContent.trim(); };
+  function saveUI() {
+    return `<div class="bc-save"><button type="button" class="btn ghost" id="bc-save">Save this check</button><p class="bc-saved" id="bc-saved" role="status"></p>`
+      + `<p class="hint">Saved checks appear under “Following” in your family catalogue (encrypted in your account on your other devices too, if you have one; family cannot see them).</p></div>`;
+  }
+  document.addEventListener("click", e => {
+    if (!e.target || e.target.id !== "bc-save" || !rec || !M) return;
+    const id = M.save(rec);
+    $("bc-saved").innerHTML = id ? `Saved. <a href="${C.up}en/catalog.html#int">See it in your catalogue</a>` : "Could not save (this device's storage is full).";
+    if (id) e.target.disabled = true;
+  });
   let lastKey = "";
   function run() {
     const text = $("bc-text").value.trim();
@@ -118,6 +174,7 @@
       + `<p class="bc-type">${x ? `<span>Item type</span><b>${esc(x.n)}</b> <small>${pick ? "chosen by you" : "from the listing words"}</small>` : `<span>Item type</span><b>Not recognised</b> <small>choose it above</small>`}</p>`
       + (b && !noPrice ? `<p class="bc-range"><span>${esc(b.l)}</span> <small>rough guide, as of ${esc(b.as)}</small></p>` : "") + bar + priceLine
       + (pos && why[pos] ? `<p class="hint">${why[pos]}</p>` : "")
+      + (M && x ? M.box(x.id, text, "en", C.up) : "")
       + `<h2 class="bc-sum-h">Check these first</h2><ol class="bc-first">${first.slice(0, 3).map(s => `<li>${s}</li>`).join("")}</ol>`
       + `<p class="bc-go"><a class="btn" href="${C.up}en/cost.html${price > 0 ? "?price=" + Math.round(price) : ""}">Work out the total cost</a><a class="btn ghost" href="#bc-ask-d" id="bc-go-ask">Ask the seller</a></p></section>`;
 
@@ -141,7 +198,8 @@
     const acq = new URLSearchParams({ add: "acquired" }); if (x) acq.set("type", x.id); if (price > 0) acq.set("price", String(Math.round(price))); if (text) acq.set("words", text.slice(0, 1200));
     h += `<p class="bc-acq"><a class="btn" id="bc-acq" href="${C.up}en/catalog.html?${acq.toString()}">Bought it? Record it in your family catalogue</a><br><small class="hint">Saves the seller's words as they are, kept separate from your own notes. Stays on your device.</small></p>`;
     h += `<p class="bc-go"><a class="btn ghost" href="${C.up}en/buyer.html#routes">Ways to buy and what they cost</a><a class="btn ghost" href="${C.up}en/buyer.html">Buying from Japan, step by step</a></p>`;
-    out.innerHTML = h;
+    rec = { k: "en", type: x ? x.id : "", tn: x ? x.n : "", first: first.slice(0, 3).map(plain), text: text.slice(0, 300), price: price > 0 ? price : "" };
+    out.innerHTML = h + saveUI();
     bindAsk(phKeys, asks);
 
     const key = (x ? x.id : "none") + "|" + (pos || "none");

@@ -16,20 +16,20 @@
     ja: {
       intro: "顔認証・指紋だけで、自分専用のアカウントを作れます。目録はこの端末で暗号にしてから預けるので、私たちにも中身は読めません。名前・メールアドレス・パスワードは要りません。",
       create: "顔認証・指紋で新規登録", login: "ログイン（登録済みの方・別の端末）",
-      no_prf: "この端末（ブラウザ）は、パスキーから暗号の鍵を作る仕組み（PRF）に対応していないため、アカウントに預けられません。これまでどおり、この端末の中に保存し、控えのファイルを保存してください。",
-      no_pk: "この端末（ブラウザ）はパスキーに対応していません。これまでどおり、この端末の中に保存し、控えのファイルを保存してください。",
+      no_prf: "この端末（ブラウザ）は、パスキーから暗号の鍵を作る仕組み（PRF）に対応していないため、アカウントに預けられません。これまでどおり、この端末の中に保存し、保存したファイルを保存してください。",
+      no_pk: "この端末（ブラウザ）はパスキーに対応していません。これまでどおり、この端末の中に保存し、保存したファイルを保存してください。",
       saved: "この端末とアカウントに保存済み・最終同期 {t}", syncing: "アカウントと合わせています…", offline: "この端末に保存済み。つながったら、アカウントにも保存します。",
       err: "アカウントに保存できませんでした（{e}）。この端末には保存されています。", quota: "アカウントの容量がいっぱいです（{u} / {q}）。写真を減らしてください。",
       usage: "アカウントの使用量：{u} / {q}", logout: "この端末でログアウト", del: "アカウントを消す",
       del_q: "アカウントと、預けた目録・写真をすぐに全部消します。この端末の中の目録は残ります。消したものは戻せません。よろしいですか？", deleted: "アカウントを消しました。この端末の中の目録は残っています。",
       warn_del: "このアカウントは {d} に消えます（3年使われないアカウントは消します）。開くと延びます。",
-      lost: "パスキー（顔認証・指紋の登録）をなくすと、預けた目録は私たちにも戻せません。iCloud キーチェーンや Google パスワードマネージャーに保存されたパスキーなら、スマホを買い替えても使えます。控えのファイルも時々保存してください。",
+      lost: "パスキー（顔認証・指紋の登録）をなくすと、預けた目録は私たちにも戻せません。iCloud キーチェーンや Google パスワードマネージャーに保存されたパスキーなら、スマホを買い替えても使えます。保存したファイルも時々保存してください。",
       privacy: "預かるもの・預からないもの", cancelled: "取りやめました。",
       fam_h: "家族と分ける", fam_make: "家族に渡すリンクを作る", fam_note: "リンクを開いた家族が、自分のアカウントでこの目録を見たり書き足したりできます。リンクは2日間・1回だけ使えます。鍵はリンクの # の後ろにだけあり、私たちには届きません。",
       fam_link: "このリンクを家族に送ってください（2日間・1回だけ）：", fam_join: "家族の目録に加わる", fam_joined: "家族の目録に加わりました。この端末の品も足し合わせました。", fam_bad: "このリンクは使えません（期限切れ・使用済み・別のサイト）。",
       fam_join_q: "家族の目録に加わると、この端末の目録はその目録と足し合わされます。よろしいですか？", fam_full: "家族の人数の上限です。", share: "送る",
       c_btn: "この品の情報を TOMOBAKO の改善に提供する", c_h: "改善に提供する内容（送る前に確かめてください）",
-      c_note: "送るのは下で選んだものだけです。置き場所・手に入れた経緯・引き継ぐ人・メモ・アカウントは送りません。写真は撮った場所などの記録を消してから送ります。いつでも取り下げられます。写真を公開することはありません（公開するときは、写真ごとに別にお願いします）。",
+      c_note: "送るのは下で選んだものだけです。置き場所・手に入れた経緯・譲りたい人・メモ・アカウントは送りません。写真は撮った場所などの記録を消してから送ります。いつでも取り下げられます。写真を公開することはありません（公開するときは、写真ごとに別にお願いします）。",
       c_bg: "背景に家の中・人・住所の分かる物が写っていないか確かめてください。周りを切り取れます。", c_crop: "周りを切り取る", c_send: "この内容で送る", c_cancel: "送らない",
       c_done: "ありがとうございました。取り下げはこの端末の「提供した品」からできます。", c_err: "送れませんでした（{e}）。", c_list: "提供した品", c_withdraw: "取り下げる", c_gone: "取り下げました。",
       c_bonus: "お礼：アカウントの写真の容量 +{mb}MB を受け取る", c_bonus_ok: "写真の容量が増えました。", c_acq: "買った額も送る",
@@ -112,24 +112,24 @@
       done_login: "ログインしました。",
       done_logout: "ログアウトしました。この端末の目録はそのまま見られます。",
       hello: "{n} さん",
-      local_only: "ログインしていません・履歴を消すと消えます",
-      local_cta: "ログイン・新規登録",
-      gate_create: "顔認証・指紋で新規登録",
-      gate_login: "ログイン（登録済みの方）",
+      local_only: "この端末だけに保存中（履歴を消すと消えます）",
+      local_cta: "アカウントを作る",
+      gate_create: "無料でアカウントを作る（顔認証・指紋で1タップ）",
+      gate_login: "アカウントをお持ちの方：ログイン",
       gate_h: "わが家の目録をはじめましょう",
-      gate_p: "顔認証か指紋で、あなた専用の保存場所を作ります。スマホを替えても、履歴を消しても、目録は消えません。家族とも同じ目録を見られます。名前・メール・パスワードは要りません。",
+      gate_p: "スマホを変えても・履歴を消しても、記録が戻ります。家族と一緒に見られます。", gate_fine: "名前・メール・パスワードは要りません。", h_reg: "新規登録",
       gate_skip: "アカウントなしで試す（この端末の中だけ・消えることがあります）",
       gate_skip2: "アカウントなしで使う（この端末の中だけ）",
       gate_pc: "パソコンでは、Windows Hello・Mac の Touch ID や、スマホで QR コードを読み取る方法で作れることがあります（使えるかは、押したときに確かめます）。",
-      gate_no_pk: "この端末では、顔認証・指紋で保存場所を作れません。アカウントなしで使えます。目録が消えないよう、「控えを保存・送る」で時々ファイルに残してください。",
-      gate_no_prf: "この端末では、顔認証・指紋で保存場所を作れませんでした。アカウントなしで使えます。目録が消えないよう、「控えを保存・送る」で時々ファイルに残してください。",
+      gate_no_pk: "この端末では、顔認証・指紋で保存場所を作れません。アカウントなしで使えます。目録が消えないよう、「ファイルに保存・送る」で時々ファイルに残してください。",
+      gate_no_prf: "この端末では、顔認証・指紋で保存場所を作れませんでした。アカウントなしで使えます。目録が消えないよう、「ファイルに保存・送る」で時々ファイルに残してください。",
       gate_more: "くわしく",
       retry: "今すぐ同期する",
       fam_scope: "招いた家族は、この目録のすべて（品・写真・置き場所・メモ）を見て、直したり消したりできます。",
       conflict: "{n}件の品で、ほかの端末（家族）と同じ項目を同時に直していました。後から直した方を残しました：{names}",
       fam_count: "この目録を共有している家族：{n}人（上限 {max}人）", fam_none: "まだだれとも共有していません。",
       fam_row: "{d} に加わった家族（番号 {id}）", fam_remove: "共有をやめる",
-      fam_remove_q: "この家族との共有をやめますか？相手はこの目録をアカウントから開けなくなります。ただし、相手の端末にすでにある品・写真や、相手が保存した控えのファイルは消せません。",
+      fam_remove_q: "この家族との共有をやめますか？相手はこの目録をアカウントから開けなくなります。ただし、相手の端末にすでにある品・写真や、相手が保存した保存したファイルは消せません。",
       fam_removed: "共有をやめました。",
       fam_in: "家族の目録に参加しています（品と写真は、目録の持ち主のアカウントに保存されます）。家族を招けるのは持ち主だけです。",
       fam_leave: "家族の目録から抜ける",
@@ -140,13 +140,13 @@
       info_h: "保存のしくみと注意（はじめにお読みください）",
       info: [
         "保存する場所：目録と写真は、まずこの端末（ブラウザ）の中に保存します。アカウントを作ると、この端末で暗号にしてから、日本のレンタルサーバー（エックスサーバー）にも預けます。私たちにも中身は読めません。",
-        "同期するもの：品の情報（名前・品目・寸法・置き場所・メモ・金額など）、写真、「ウォッチ」の一覧。同期しないもの：控えのファイル、改善に提供した記録、この端末の表示の設定。",
+        "同期するもの：品の情報（名前・品目・寸法・置き場所・メモ・金額など）、写真、「ウォッチ」の一覧。同期しないもの：保存したファイル、改善に提供した記録、この端末の表示の設定。",
         "最後に同期した時刻：目録の一覧の上と、この欄のいちばん上に出ます。「未同期」と出ているあいだは、変更はこの端末にだけあります。通信がない・サーバーにつながらないときは、自動でやり直します。",
-        "控えのファイル：上の「控えを保存・送る」で、写真も入った1つのファイルを作れます。暗号にしていないので、ご自分で保管してください。読み込むと、いまの目録に足し合わせます。アカウントを使っていても、時々保存してください。",
+        "保存したファイル：上の「ファイルに保存・送る」で、写真も入った1つのファイルを作れます。暗号にしていないので、ご自分で保管してください。読み込むと、いまの目録に足し合わせます。アカウントを使っていても、時々保存してください。",
         "使える端末の目安：iPhone・iPad・Mac の Safari 18 以降（iCloud キーチェーンのパスキー）、Android・パソコンの新しい Chrome（Google パスワードマネージャーのパスキー）。パスキーを保存する仕組みの対応も要るため、使えるかどうかはアカウントを作るときに確かめ、使えない端末ではそう表示してアカウントを作りません。実際の端末での確認は試験中です。",
         "機種を変えるとき：同じパスキー（iCloud キーチェーン・Google パスワードマネージャーで移ったもの）で「ログイン」を押すと、写真ごと戻ります。ブラウザのデータを消したときも同じです。",
-        "パスキーをなくしたとき：私たちは鍵を持っていないので戻せませんが、家族に招き直してもらう・復元コード・控えのファイルのどれかで戻せます。",
-        "家族と分ける範囲：招いた家族は、この目録のすべての品・写真・置き場所・メモを見て、直したり消したりできます（品ごとに分ける機能はありません）。招くリンクは2日間・1回だけ使えます。共有をやめたり、家族が抜けたりしても、相手の端末にすでにある品・写真や、相手が保存した控えのファイルは消せません。",
+        "パスキーをなくしたとき：私たちは鍵を持っていないので戻せませんが、家族に招き直してもらう・復元コード・保存したファイルのどれかで戻せます。",
+        "家族と分ける範囲：招いた家族は、この目録のすべての品・写真・置き場所・メモを見て、直したり消したりできます（品ごとに分ける機能はありません）。招くリンクは2日間・1回だけ使えます。共有をやめたり、家族が抜けたりしても、相手の端末にすでにある品・写真や、相手が保存した保存したファイルは消せません。",
         "同時に直したとき：違う項目なら両方を残します。同じ項目なら、後から直した方を残し、画面でお知らせします。",
         "消すこと：「アカウントを消す」で、預けた目録・写真・パスキーの登録をすぐに全部消します。家族と共有していれば、家族はこの目録を開けなくなります（家族の端末にある品は残ります）。この端末の目録は残ります。サーバーの会社のバックアップに、暗号のまま最大14日残ることがあります。3年使われないアカウントも消します（90日前からお知らせします）。「この端末の目録を全部消す」は、この端末だけを消してログアウトし、アカウントには残します。"
       ]
@@ -179,17 +179,17 @@
       done_login: "You're logged in.",
       done_logout: "Logged out. The catalogue on this device is still here.",
       hello: "{n}",
-      local_only: "Not logged in · clearing your history deletes it",
-      local_cta: "Log in / Sign up",
-      gate_create: "Sign up with Face ID / fingerprint",
-      gate_login: "Log in (already signed up)",
+      local_only: "Saved on this device only (clearing your history deletes it)",
+      local_cta: "Create an account",
+      gate_create: "Create a free account (one tap with Face ID / fingerprint)",
+      gate_login: "Already have an account? Log in",
       gate_h: "Let's start your family catalogue",
-      gate_p: "Use Face ID or a fingerprint to make a private place to keep it. It stays safe when you change phones or clear your history, and your family can see the same catalogue. No name, email or password.",
+      gate_p: "Change phones or clear your history, and your records come back. Your family can see them too.", gate_fine: "No name, email or password needed.", h_reg: "Sign up",
       gate_skip: "Try without an account (this device only · may be lost)",
       gate_skip2: "Use without an account (this device only)",
       gate_pc: "On a computer, Windows Hello, Touch ID on a Mac, or scanning a QR code with your phone may work (we check when you tap the button).",
-      gate_no_pk: "This device can't make a Face ID / fingerprint account. You can use it without an account. So you don't lose your catalogue, save a file now and then with \"Save or send a backup\".",
-      gate_no_prf: "This device couldn't make a Face ID / fingerprint account. You can use it without an account. So you don't lose your catalogue, save a file now and then with \"Save or send a backup\".",
+      gate_no_pk: "This device can't make a Face ID / fingerprint account. You can use it without an account. So you don't lose your catalogue, save a file now and then with \"Save to a file or send\".",
+      gate_no_prf: "This device couldn't make a Face ID / fingerprint account. You can use it without an account. So you don't lose your catalogue, save a file now and then with \"Save to a file or send\".",
       gate_more: "More details",
       retry: "Sync now",
       fam_scope: "Invited family can see, edit and delete everything in this catalogue, including photos, locations and notes.",
@@ -209,7 +209,7 @@
         "Where it is kept: your catalogue and photos are saved on this device (in the browser) first. With an account, they are encrypted on this device and then also stored on a rental server in Japan (Xserver). We cannot read them.",
         "What syncs: piece details (name, type, size, location, notes, prices and so on), photos and your watchlist. What does not: backup files, records of contributions, and display settings on this device.",
         "Last sync: shown above the list and at the top of this section. While it says \"not synced\", changes exist only on this device. If there is no connection or the server cannot be reached, it retries automatically.",
-        "Backup files: \"Save or send a backup\" above makes one file with all photos. It is not encrypted, so keep it somewhere safe. Importing it merges it into the current catalogue. Save one now and then even if you use an account.",
+        "Backup files: \"Save to a file or send\" above makes one file with all photos. It is not encrypted, so keep it somewhere safe. Importing it merges it into the current catalogue. Save one now and then even if you use an account.",
         "Devices that should work: Safari 18 or later on iPhone, iPad and Mac (passkeys in iCloud Keychain), and recent Chrome on Android and computers (passkeys in Google Password Manager). The password manager must support it too, so this is checked when you create the account; on devices that cannot, we say so and no account is created. Testing on real devices is still in progress.",
         "Changing phones: tap \"Log in\" with the same passkey (moved via iCloud Keychain or Google Password Manager) and everything comes back, photos included. The same applies after clearing browser data.",
         "If you lose your passkey: we cannot restore it because we do not have the key, but a family re-invite, a recovery code or a backup file can.",
@@ -246,17 +246,17 @@
       done_login: "已登入。",
       done_logout: "已登出。這台裝置上的目錄仍可查看。",
       hello: "{n}",
-      local_only: "尚未登入・清除瀏覽紀錄會消失",
-      local_cta: "登入・註冊",
-      gate_create: "用臉部辨識・指紋註冊",
-      gate_login: "登入（已註冊）",
+      local_only: "只存在這台裝置（清除瀏覽紀錄會消失）",
+      local_cta: "建立帳戶",
+      gate_create: "免費建立帳戶（用臉部辨識・指紋，一鍵完成）",
+      gate_login: "已有帳戶：登入",
       gate_h: "開始建立我家的目錄",
-      gate_p: "用臉部辨識或指紋，建立你專用的保存位置。換手機或清除瀏覽紀錄，目錄都不會消失，家人也能看同一份目錄。不需要姓名、電子郵件或密碼。",
+      gate_p: "換手機或清除瀏覽紀錄，紀錄都會回來。也能和家人一起看。", gate_fine: "不需要姓名、電子郵件或密碼。", h_reg: "註冊",
       gate_skip: "不建立帳戶先試用（只存在這台裝置・可能會消失）",
       gate_skip2: "不建立帳戶使用（只存在這台裝置）",
       gate_pc: "在電腦上，可能可以用 Windows Hello、Mac 的 Touch ID，或用手機掃描 QR 碼建立（按下時會確認能否使用）。",
-      gate_no_pk: "這台裝置無法用臉部辨識・指紋註冊。可以不建立帳戶使用。為了不讓目錄消失，請不時用「儲存・傳送備份」存成檔案。",
-      gate_no_prf: "這台裝置無法用臉部辨識・指紋註冊。可以不建立帳戶使用。為了不讓目錄消失，請不時用「儲存・傳送備份」存成檔案。",
+      gate_no_pk: "這台裝置無法用臉部辨識・指紋註冊。可以不建立帳戶使用。為了不讓目錄消失，請不時用「存成檔案・傳送」存成檔案。",
+      gate_no_prf: "這台裝置無法用臉部辨識・指紋註冊。可以不建立帳戶使用。為了不讓目錄消失，請不時用「存成檔案・傳送」存成檔案。",
       gate_more: "詳細說明",
       retry: "立即同步",
       fam_scope: "受邀的家人可以查看、修改、刪除這份目錄的所有內容，包括照片・存放位置・備註。",
@@ -276,7 +276,7 @@
         "保存的位置：目錄和照片先保存在這台裝置（瀏覽器）裡。建立帳戶後，會在這台裝置上加密，再寄存到日本的租用伺服器（Xserver）。我們也無法讀取內容。",
         "會同步的內容：物品資訊（名稱・品類・尺寸・存放位置・備註・金額等）、照片、「關注清單」。不會同步的內容：備份檔、提供改善的紀錄、這台裝置的顯示設定。",
         "最後同步時間：顯示在目錄清單上方和這一欄的最上方。顯示「尚未同步」時，變更只在這台裝置上。沒有連線或連不上伺服器時，會自動重試。",
-        "備份檔：用上方的「儲存・傳送備份」可以建立包含照片的單一檔案。檔案沒有加密，請自行妥善保管。讀取後會合併到目前的目錄。即使使用帳戶，也請不時保存。",
+        "備份檔：用上方的「存成檔案・傳送」可以建立包含照片的單一檔案。檔案沒有加密，請自行妥善保管。讀取後會合併到目前的目錄。即使使用帳戶，也請不時保存。",
         "可使用的裝置（參考）：iPhone・iPad・Mac 的 Safari 18 以後（iCloud 鑰匙圈的通行密鑰），Android・電腦的新版 Chrome（Google 密碼管理工具的通行密鑰）。也需要保存通行密鑰的服務支援，因此會在建立帳戶時確認；無法使用的裝置會顯示說明，不會建立帳戶。實際裝置的確認仍在測試中。",
         "更換手機時：用同一個通行密鑰（經 iCloud 鑰匙圈・Google 密碼管理工具轉移）按「登入」，連同照片一起復原。清除瀏覽器資料後也一樣。",
         "遺失通行密鑰時：我們沒有金鑰所以無法復原，但可用家人重新邀請・復原碼・備份檔案找回。",
@@ -313,12 +313,12 @@
       done_login: "已登录。",
       done_logout: "已退出登录。这台设备上的目录仍可查看。",
       hello: "{n}",
-      local_only: "尚未登录・清除浏览记录会消失",
-      local_cta: "登录・注册",
-      gate_create: "用脸部识别・指纹注册",
-      gate_login: "登录（已注册）",
+      local_only: "只存在这台设备（清除浏览记录会消失）",
+      local_cta: "创建账户",
+      gate_create: "免费创建账户（用脸部识别・指纹，一键完成）",
+      gate_login: "已有账户：登录",
       gate_h: "开始建立我家的目录",
-      gate_p: "用脸部识别或指纹，建立你专用的保存位置。换手机或清除浏览记录，目录都不会消失，家人也能看同一份目录。不需要姓名、电子邮件或密码。",
+      gate_p: "换手机或清除浏览记录，记录都会回来。也能和家人一起看。", gate_fine: "不需要姓名、电子邮件或密码。", h_reg: "注册",
       gate_skip: "不建立账户先试用（只存在这台设备・可能会消失）",
       gate_skip2: "不建立账户使用（只存在这台设备）",
       gate_pc: "在电脑上，可能可以用 Windows Hello、Mac 的 Touch ID，或用手机扫描二维码建立（按下时会确认能否使用）。",
@@ -357,8 +357,8 @@
   // 復元コード（2027-01-01 オーナー「パソコンで操作する人にはどうしたらいいのですか？」）。パスキーが使えない端末でも、コードでアカウントを開く
   const TX3 = {
     ja: {
-      lost: "顔認証の登録をなくしても、家族に招き直してもらう・復元コード・控えのファイルのどれかで戻せます。",   // 2027-01-01 第2回：戻し方3つを短く
-      fam_in: "家族の目録に参加しています（品と写真は、目録の持ち主のアカウントに保存されます）。あなたも家族を招けます。外せるのは持ち主だけです。", fam_by: "{who} が招待", fam_you: "あなた", fam_ownr: "持ち主", fam_idn: "番号 {id}", fam_self: "あなた（{d} に加わった）", fam_reinv: "顔認証の登録をなくした家族（持ち主も）は、新しく登録してこのリンクを開けば、また同じ目録を見られます。", nudge_h: "もしものために", nudge_p: "スマホをなくしても戻せるように、どちらか1つをしておくと安心です。", nudge_fam: "家族を招く", nudge_code: "復元コードを控える", nudge_later: "あとで", nudge_famok: "家族がいるので、もしものときも戻せます（家族に招き直してもらえます）。", rec3: "もしものときの戻し方は3つです：① 家族に招き直してもらう ② 復元コード ③ 控えのファイル（「控えを保存」で保存したもの）。", code_kept: "控えました。これでパソコンや別の端末からも開けます。",
+      lost: "顔認証の登録をなくしても、家族に招き直してもらう・復元コード・保存したファイルのどれかで戻せます。",   // 2027-01-01 第2回：戻し方3つを短く
+      fam_in: "家族の目録に参加しています（品と写真は、目録の持ち主のアカウントに保存されます）。あなたも家族を招けます。外せるのは持ち主だけです。", fam_by: "{who} が招待", fam_you: "あなた", fam_ownr: "持ち主", fam_idn: "番号 {id}", fam_self: "あなた（{d} に加わった）", fam_reinv: "顔認証の登録をなくした家族（持ち主も）は、新しく登録してこのリンクを開けば、また同じ目録を見られます。", nudge_h: "もしものために", nudge_p: "スマホをなくしても戻せるように、どちらか1つをしておくと安心です。", nudge_fam: "家族を招く", nudge_code: "復元コードを控える", nudge_later: "あとで", nudge_famok: "家族がいるので、もしものときも戻せます（家族に招き直してもらえます）。", rec3: "もしものときの戻し方は3つです：① 家族に招き直してもらう ② 復元コード ③ 目録の「ファイルに保存」で保存したファイル。", code_kept: "控えました。これでパソコンや別の端末からも開けます。",
       code_slip: "あなたの復元コード", code_why: "パソコンや別の端末で開くときに使います。人に見せないでください（カードの暗証番号と同じ）。", code_ps: "印刷する／保存する", code_more: "くわしく", code_once: "この欄を閉じると、コードはもう表示されません。なくしたときは、アカウントの欄で作り直せます。", login_qr: "別の端末でQRコードが出たら、アカウントを作ったスマホのカメラで読み取ってください。", code_noph: "最初のスマホが手元にないとき",
       code_h: "復元コード（パソコン・別の端末で開くため）",
       code_what: "復元コードがあれば、顔認証・指紋が使えないパソコンや別の端末でも、このアカウントを開けます。コードを持っている人はだれでも中身をすべて開けるので、銀行のカードの暗証番号と同じように、人に見せず大切に保管してください。私たちはコードを預かっていないため、なくしても教えられません。家族は、それぞれ自分のアカウントで自分のコードを作れます。",
@@ -418,7 +418,7 @@
     },
     "zh-Hant": {
       lost: "即使遺失臉部辨識・指紋登錄，也能用家人重新邀請・復原碼・備份檔案其中一種方式找回。",   // 2027-01-01 第2回：戻し方3つを短く
-      fam_in: "你正在使用家人的目錄（物品和照片保存在目錄擁有者的帳戶）。你也可以邀請家人。只有擁有者可以移除家人。", fam_by: "{who} 邀請", fam_you: "你", fam_ownr: "擁有者", fam_idn: "編號 {id}", fam_self: "你（{d} 加入）", fam_reinv: "遺失臉部辨識・指紋登錄的家人（包括擁有者），重新註冊後開啟這個連結，就能再看到同一份目錄。", nudge_h: "以防萬一", nudge_p: "為了手機遺失時也能找回，建議做好其中一項。", nudge_fam: "邀請家人", nudge_code: "保存復原碼", nudge_later: "以後再說", nudge_famok: "你有家人一起使用，萬一時也能找回（請家人重新邀請你）。", rec3: "萬一時有3種找回方式：① 請家人重新邀請 ② 復原碼 ③ 備份檔案（用「儲存備份」保存的檔案）。", code_kept: "已保存。現在也能在電腦或其他裝置開啟。",
+      fam_in: "你正在使用家人的目錄（物品和照片保存在目錄擁有者的帳戶）。你也可以邀請家人。只有擁有者可以移除家人。", fam_by: "{who} 邀請", fam_you: "你", fam_ownr: "擁有者", fam_idn: "編號 {id}", fam_self: "你（{d} 加入）", fam_reinv: "遺失臉部辨識・指紋登錄的家人（包括擁有者），重新註冊後開啟這個連結，就能再看到同一份目錄。", nudge_h: "以防萬一", nudge_p: "為了手機遺失時也能找回，建議做好其中一項。", nudge_fam: "邀請家人", nudge_code: "保存復原碼", nudge_later: "以後再說", nudge_famok: "你有家人一起使用，萬一時也能找回（請家人重新邀請你）。", rec3: "萬一時有3種找回方式：① 請家人重新邀請 ② 復原碼 ③ 備份檔案（用「存成檔案・傳送」保存的檔案）。", code_kept: "已保存。現在也能在電腦或其他裝置開啟。",
       code_slip: "你的復原碼", code_why: "在電腦或其他裝置開啟時使用。請不要給別人看（和卡片密碼一樣）。", code_ps: "列印／儲存", code_more: "詳細說明", code_once: "關閉這一欄後，復原碼就不會再顯示。遺失時，可以在帳戶欄重新建立。", login_qr: "在其他裝置出現 QR 碼時，請用建立帳戶的手機相機掃描。", code_noph: "手邊沒有第一支手機時",
       code_h: "復原碼（在電腦・其他裝置開啟用）",
       code_what: "有復原碼，即使在無法使用臉部辨識・指紋的電腦或其他裝置，也能開啟這個帳戶。任何持有復原碼的人都能開啟全部內容，請像銀行卡的密碼一樣，不給別人看並妥善保管。我們沒有保存復原碼，遺失了也無法告訴你。家人可以在各自的帳戶建立自己的復原碼。",
@@ -862,6 +862,8 @@
       const c = document.createElement("style"); c.id = "rs-css";
       c.textContent = `/* サイトの button の決まりより強くする（クラスを重ねる） */.rs-hd{position:relative;display:flex;align-items:center}
 .rs-hd.rs-hd.rs-hd .rs-hd-in{min-height:44px;min-width:44px;padding:0 14px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rs-hd.rs-hd.rs-hd .rs-hd-reg{min-height:44px;min-width:44px;padding:0 12px;margin-right:6px;border:1px solid var(--ink,#1c1a17);border-radius:999px;background:var(--ink,#1c1a17);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+@media (max-width:420px){.rs-hd.rs-hd.rs-hd .rs-hd-reg,.rs-hd.rs-hd.rs-hd .rs-hd-in{padding:0 10px;font-size:14px}.rs-hd.rs-hd.rs-hd .rs-hd-reg{margin-right:4px}}
 .rs-hd.rs-hd.rs-hd .rs-hd-me{width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
 .rs-hd.rs-hd.rs-hd .rs-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:#fff;color:#222;border:1px solid #d9d4cc;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:6px;z-index:1000}
 .rs-hd.rs-hd.rs-hd .rs-menu .rs-me{padding:10px 12px 6px;font-size:14px;color:#666;border-bottom:1px solid #eee;margin-bottom:4px}
@@ -927,7 +929,7 @@ body.rs-sheet-open .rs-toast{top:max(16px,env(safe-area-inset-top));bottom:auto}
           `<button type="button" data-rm="acct">${esc(t.m_acct)}</button><button type="button" data-rm="fam">${esc(t.m_fam)}</button>` +
           (CODE ? `<button type="button" data-rm="recovery">${esc(t.m_recovery)}</button>` : "") +   // 復元コード（アカウントの欄の「復元コード」へ）
           `<button type="button" data-rm="logout">${esc(t.m_logout)}</button><button type="button" class="rs-danger" data-rm="del">${esc(t.del)}</button></div>`
-        : `<button type="button" class="rs-hd-in" id="rs-hd-in">${esc(t.h_login)}</button>`;
+        : `<button type="button" class="rs-hd-reg" id="rs-hd-reg">${esc(t.h_reg || t.s_reg)}</button><button type="button" class="rs-hd-in" id="rs-hd-in">${esc(t.h_login)}</button>`;   // よくあるサイトと同じ：右上に「新規登録」「ログイン」
     }
     function menu(on) {
       const m = hd && hd.querySelector(".rs-menu"), b = hd && hd.querySelector(".rs-hd-me"); if (!m || !b) return;
@@ -944,6 +946,7 @@ body.rs-sheet-open .rs-toast{top:max(16px,env(safe-area-inset-top));bottom:auto}
     }
     function headClick(e) {
       if (e.target.closest(".rs-hd-in")) { openSheet("login"); return; }
+      if (e.target.closest(".rs-hd-reg")) { openSheet("reg"); return; }
       if (e.target.closest(".rs-hd-me")) { const m = hd.querySelector(".rs-menu"); menu(m && m.hidden); return; }
       const b = e.target.closest("[data-rm]"); if (!b) return;
       menu(false);
@@ -1014,8 +1017,9 @@ body.rs-sheet-open .rs-toast{top:max(16px,env(safe-area-inset-top));bottom:auto}
       // 携帯の初期設定の画面のように：題・ひと言・大きなボタン1つ・次の道。むずかしい話（パスキー・暗号・PRF・パソコン）は「くわしく」の中だけ
       const tech = !pkOK() ? t.no_pk : noPrf ? t.no_prf : "";
       o.gate.innerHTML = `<h2 class="rs-gate-h">${esc(t.gate_h)}</h2>` +
-        (can ? `<p class="rs-gate-p">${esc(t.gate_p)}</p><p><button type="button" class="btn rs-gate-go" data-rs="create">${esc(t.gate_create)}</button></p>` +
-               `<p><button type="button" class="btn ghost rs-gate-login" data-rs="login">${esc(t.gate_login)}</button></p>`
+        // 2027-01-01 オーナー「直感的にアカウントを作れない」：よくあるサイトと同じ形。大きな「無料でアカウントを作る」1つ＋その下に小さな「お持ちの方：ログイン」
+        (can ? `<p class="rs-gate-p">${esc(t.gate_p)}</p><p><button type="button" class="btn rs-gate-go" data-rs="create">${goLabel(t.gate_create)}</button></p>` +
+               `<p class="rs-gate-fine">${esc(t.gate_fine || "")}</p><p class="rs-gate-lg"><button type="button" class="linkb rs-gate-login" data-rs="login">${esc(t.gate_login)}</button></p>`
              : `<p class="rs-gate-why">${esc(why)}</p><p><button type="button" class="btn rs-gate-go" data-rs="skip">${esc(t.gate_skip2)}</button></p>`) +
         (CODE ? `<div class="rs-gate-slot" data-slot="recovery"><p class="rs-gate-code"><button type="button" class="linkb" data-rs="code_show">${esc(t.code_noph)}</button></p></div>` : "") +   // 復元コード（パソコン・1台目のスマホが手元にないとき）
         `<p class="rs-gate-msg" role="status"></p>` +
@@ -1027,6 +1031,8 @@ body.rs-sheet-open .rs-toast{top:max(16px,env(safe-area-inset-top));bottom:auto}
         PublicKeyCredential.getClientCapabilities().then(c => { if (c && c["extension:prf"] === false) { noPrf = true; drawGate(); } }).catch(() => {});
       }
     }
+    // 「無料でアカウントを作る（顔認証・指紋で1タップ）」：かっこの中は2行目に小さく
+    function goLabel(x) { const m = /^(.+?)\s*[（(](.+)[）)]$/.exec(x || ""); return m ? `<span>${esc(m[1])}</span><small>${esc(m[2])}</small>` : esc(x); }
     o.gate && o.gate.addEventListener("click", e => {
       const b = e.target.closest("[data-rs]"); if (!b) return;
       const k = b.dataset.rs;
@@ -1497,6 +1503,7 @@ body.rs-sheet-open .rs-toast{top:max(16px,env(safe-area-inset-top));bottom:auto}
       gate: () => drawGate(),
       openSheet: tab => openSheet(tab),   // サイトの「ログイン・新規登録」のボタンから   // サイトの中身が変わったとき（古い記録の取り込みなど）に、はじめの画面を出すか決め直す
       account: () => !!(st.token && DK),
+      member: () => !!(st.token && DK && st.owner && st.owner !== st.acc),   // 家族の目録に加わった人（持ち主ではない）
       photoGone: () => { if (DK) later(); },
       itemGone: id => { st.tomb[id] = Date.now(); saveSt(); if (DK) later(); },
       editorOpened: (id) => contribButton(id),
